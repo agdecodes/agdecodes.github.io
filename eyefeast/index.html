@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eye Feast Photography</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,800;1,6..96,500&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: loud fashion-week glamour, confident, editorial
+   IDEA: the site behaves like a glossy fashion magazine issue — cover, features, contact sheet, masthead
+   PICTURE: lit studio frames of a model silhouette, graded per category, cut like magazine pages
+   COLOUR+TYPE: fuchsia field, plum-black ink, acid-lime accent; Bodoni Moda display + Manrope
+   LAYOUT: full-bleed cover band, feature scroller, filterable contact-sheet grid, studio, booking */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#140810);--ink:light-dark(#1a0a14,#fbeef4);--mut:light-dark(#6b5462,#c9aebd);--fx:#e0115f;--fx2:light-dark(#ffe3ee,#2a0f1d);--ac:#d7ff3a;--line:light-dark(#ecd6e0,#3a1a2b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Bodoni Moda",Didot,Georgia,serif;font-weight:800;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(32px,5vw,52px)}h3{font-size:24px}
+a{color:inherit}.wrap{max-width:1240px;margin:auto}
+.band{padding:clamp(40px,6vw,96px) max(5vw,16px)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 24px;border-radius:99px;border:2px solid currentColor;background:none;color:inherit;font:800 15px Manrope,sans-serif;cursor:pointer;text-decoration:none}
+.btn.solid{background:var(--ac);color:#1a0a14;border-color:var(--ac)}
+:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
+.scroll{overflow-x:auto}html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style></head><body>
+
+<style>
+.nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:12px max(5vw,16px)}
+.logo{font:800 22px "Bodoni Moda",serif;text-decoration:none;margin-right:auto}.logo i{color:var(--fx)}
+.nav nav{display:flex;gap:4px 18px;flex-wrap:wrap;font-weight:600;font-size:15px}
+.nav nav a{text-decoration:none;padding:8px 0}.nav nav a:hover{color:var(--fx)}
+</style>
+<header class="nav"><div class="wrap">
+<a class="logo" href="#top">Eye <i>Feast</i></a>
+<nav><a href="#work">Work</a><a href="#stories">Stories</a><a href="#studio">Studio</a><a href="#services">Services</a><a href="#book">Book a shoot</a></nav>
+</div></header>
+
+<style>
+.cover{background:var(--fx);color:#fff;position:relative;overflow:hidden}
+.cover .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.cover h1{font-size:clamp(56px,9vw,128px);line-height:.92;letter-spacing:-.02em}
+.cover h1 em{font-weight:500;display:block;color:var(--ac)}
+.cover p{font-size:17px;max-width:44ch;opacity:.95;margin:20px 0 28px}
+.meta{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:32px;font-size:14px}
+.meta b{display:block;font:800 30px "Bodoni Moda",serif}
+.stack3{position:relative;height:clamp(380px,48vw,600px)}
+.stack3 figure{position:absolute;margin:0;width:56%;aspect-ratio:3/4;border-radius:6px;overflow:hidden;box-shadow:0 30px 60px -20px #3a0018;cursor:zoom-in;transition:transform .5s}
+.stack3 figure:nth-child(1){left:0;top:12%;transform:rotate(-6deg)}
+.stack3 figure:nth-child(2){left:22%;top:0;z-index:2}
+.stack3 figure:nth-child(3){right:0;top:18%;transform:rotate(5deg)}
+.stack3 figure:hover{transform:rotate(0) scale(1.03);z-index:3}
+.tick{white-space:nowrap;overflow:hidden;border-top:1px solid #ffffff55;margin-top:clamp(32px,5vw,64px);padding-top:16px;font:500 italic 22px "Bodoni Moda",serif}
+.tick span{display:inline-block;animation:run 38s linear infinite}
+@keyframes run{to{transform:translateX(-50%)}}
+@media(max-width:760px){.cover .wrap{grid-template-columns:1fr}.stack3{height:420px}}
+</style>
+<section class="cover band" id="top"><div class="wrap">
+<div>
+<h1>Eye Feast<em>Photography</em></h1>
+<p>A curated collection of runway, editorial and commercial work, photographed by Ruhani Shah and featuring model Ashika Singh.</p>
+<a class="btn solid" href="#work">View the work</a> <a class="btn" href="#book">Book a shoot</a>
+<div class="meta"><div><b id="mFrames">18</b>Published frames</div><div><b>3</b>Categories</div><div><b>2026</b>Established</div></div>
+</div>
+<div class="stack3" id="coverStack"></div>
+</div>
+<div class="tick" aria-hidden="true"><span>Runway · Editorial · Commercial · Lookbooks · Campaigns · Portfolios · Runway · Editorial · Commercial · Lookbooks · Campaigns · Portfolios · </span></div>
+</section>
+
+<style>
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px 32px;margin-bottom:28px}
+.head p{color:var(--mut);max-width:52ch;margin:8px 0 0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{min-height:44px;padding:0 18px;border-radius:99px;border:1.5px solid var(--line);background:none;color:var(--ink);font:600 15px Manrope,sans-serif;cursor:pointer}
+.tabs button sup{color:var(--fx);font-weight:800;margin-left:4px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));grid-auto-flow:dense;gap:14px}
+.card{margin:0;position:relative;border-radius:6px;overflow:hidden;cursor:zoom-in;aspect-ratio:3/4;background:var(--fx2);border:0;padding:0;color:#fff;text-align:left;animation:fade .45s both}
+.card.wide{grid-column:span 2;aspect-ratio:3/2}
+@media(max-width:520px){.card.wide{grid-column:auto;aspect-ratio:3/4}}
+.ph{position:relative;width:100%;height:100%}.ph>svg,.ph>img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.card .ph{transition:transform .6s}.card:hover .ph{transform:scale(1.05)}
+.card figcaption{position:absolute;inset:auto 0 0;padding:40px 14px 12px;background:linear-gradient(transparent,#000a);font-size:14px;display:flex;justify-content:space-between;gap:8px}
+.card figcaption b{font:500 italic 18px "Bodoni Moda",serif}
+@keyframes fade{from{opacity:0;transform:translateY(12px)}}
+.note{font-size:13px;color:var(--mut);margin-top:18px}
+</style>
+<section class="band" id="work"><div class="wrap">
+<div class="head"><div><h2>The work</h2><p>Every frame from the archive. Filter by category, then tap any image to open it full screen.</p></div>
+<div class="tabs" id="tabs" role="toolbar" aria-label="Filter by category"></div></div>
+<div class="grid" id="grid"></div>
+<p class="note">Images are free-to-use Unsplash photos, each credited to its photographer in the viewer; frame titles and project copy are sample text until original shoots are added.</p>
+</div></section>
+
+<style>
+.stories{background:var(--fx2)}
+.rail{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;scrollbar-width:thin}
+.story{flex:0 0 min(86%,760px);scroll-snap-align:start;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--bg);border-radius:8px;overflow:hidden}
+.story .pic{aspect-ratio:4/5}.story .pic svg{width:100%;height:100%;display:block}
+.story .txt{padding:clamp(20px,3vw,36px);display:flex;flex-direction:column;gap:12px}
+.story .tag{align-self:start;background:var(--fx);color:#fff;font-size:13px;font-weight:800;padding:4px 12px;border-radius:99px}
+.story dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px;margin:auto 0 0}.story dt{color:var(--mut)}.story dd{margin:0;font-weight:600}
+.ctrl{display:flex;gap:10px}.ctrl button{width:48px;height:48px;border-radius:50%;border:2px solid var(--ink);background:none;color:var(--ink);font-size:20px;cursor:pointer}
+@media(max-width:640px){.story{grid-template-columns:1fr}.story .pic{aspect-ratio:4/3}}
+</style>
+<section class="band stories" id="stories"><div class="wrap">
+<div class="head"><div><h2>Featured stories</h2><p>Three shoots, three moods — one from each side of the archive.</p></div>
+<div class="ctrl"><button id="prev" aria-label="Previous story">←</button><button id="next" aria-label="Next story">→</button></div></div>
+<div class="rail" id="rail" tabindex="0" aria-label="Featured stories"></div>
+</div></section>
+
+<style>
+.studio .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px}.duo figure{margin:0;border-radius:6px;overflow:hidden;aspect-ratio:3/4}.duo figure:last-child{margin-top:48px}.duo svg{width:100%;height:100%;display:block}
+.people{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+.people div{border-top:3px solid var(--fx);padding-top:12px}.people b{font:800 22px "Bodoni Moda",serif;display:block}.people span{color:var(--mut);font-size:14px}
+.studio blockquote{margin:24px 0 0;font:500 italic 24px/1.3 "Bodoni Moda",serif;border-left:4px solid var(--ac);padding-left:18px}
+@media(max-width:760px){.studio .wrap{grid-template-columns:1fr}}
+</style>
+<section class="band studio" id="studio"><div class="wrap">
+<div class="duo" id="duo"></div>
+<div>
+<h2>Behind the lens</h2>
+<p>Eye Feast is the fashion and editorial practice of photographer Ruhani Shah. The work moves between the speed of the runway, the stillness of an editorial set and the precision a brand campaign needs — always built around light, silhouette and a model who owns the frame.</p>
+<p>The current collection features model Ashika Singh across all three categories, from catwalk movement studies to clean e-commerce lookbooks.</p>
+<div class="people"><div><b>Ruhani Shah</b><span>Photographer &amp; creative direction</span></div><div><b>Ashika Singh</b><span>Featured model</span></div></div>
+<blockquote>Fashion should be a feast for the eye — every frame earns its place.</blockquote>
+</div>
+</div></section>
+
+<style>
+.svc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.svc article{border:1.5px solid var(--line);border-radius:8px;padding:24px;display:flex;flex-direction:column;gap:10px;transition:border-color .3s}
+.svc article:hover{border-color:var(--fx)}
+.svc .n{font:800 40px "Bodoni Moda",serif;color:var(--fx)}
+.svc ul{margin:0;padding-left:18px;color:var(--mut);font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px;margin-top:48px;counter-reset:s}
+.steps div{background:var(--fx2);border-radius:8px;padding:20px}.steps b{display:block;font-size:17px;margin-bottom:4px}
+.steps b::before{counter-increment:s;content:"Step " counter(s) " — ";color:var(--fx)}
+</style>
+<section class="band" id="services"><div class="wrap">
+<div class="head"><div><h2>What we shoot</h2><p>Every booking is quoted to the brief — share the shoot type, date and usage and you get a tailored quote.</p></div></div>
+<div class="svc">
+<article><span class="n">Runway</span><h3>Shows &amp; catwalk</h3><ul><li>Front-of-house and pit coverage</li><li>Backstage and model prep</li><li>Same-week edited selects</li></ul></article>
+<article><span class="n">Editorial</span><h3>Magazine &amp; story shoots</h3><ul><li>Concept, moodboard and styling coordination</li><li>Studio or on-location sets</li><li>Retouched hero frames for print</li></ul></article>
+<article><span class="n">Commercial</span><h3>Brand &amp; e-commerce</h3><ul><li>Lookbooks and campaign imagery</li><li>Clean catalogue and product-on-model</li><li>Crops delivered for web and social</li></ul></article>
+<article><span class="n">Portfolio</span><h3>Model test shoots</h3><ul><li>Digitals and polaroids for agencies</li><li>Two to three looks per session</li><li>Guidance on posing and selection</li></ul></article>
+</div>
+<div class="steps"><div><b>Brief</b>Send the concept, date and where the images will run.</div><div><b>Plan</b>Moodboard, location, styling and call sheet locked.</div><div><b>Shoot</b>A directed set focused on light, movement and fit.</div><div><b>Deliver</b>Graded selects first, final retouched frames after.</div></div>
+</div></section>
+
+<style>
+.book{background:var(--ink);color:var(--bg)}
+.book .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,5vw,72px)}
+.book h2 em{color:var(--fx);font-weight:500}
+form{display:grid;gap:14px}.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:grid;gap:6px;font-size:14px;font-weight:600}
+input,select,textarea{font:16px Manrope,sans-serif;padding:12px 14px;min-height:48px;border-radius:6px;border:1.5px solid color-mix(in srgb,var(--bg) 35%,transparent);background:color-mix(in srgb,var(--bg) 8%,transparent);color:var(--bg)}
+select option{color:#1a0a14}textarea{min-height:120px;resize:vertical}
+.ok{display:none;border:2px solid var(--ac);border-radius:8px;padding:18px;gap:12px}.ok.show{display:grid}
+.ok pre{white-space:pre-wrap;margin:0;font:14px/1.5 Manrope,sans-serif;opacity:.9}
+.faq details{border-top:1px solid color-mix(in srgb,var(--bg) 25%,transparent);padding:14px 0}.faq summary{cursor:pointer;font-weight:800}
+.faq p{margin:8px 0 0;opacity:.8}
+@media(max-width:760px){.book .wrap{grid-template-columns:1fr}}@media(max-width:480px){.row{grid-template-columns:1fr}}
+</style>
+<section class="band book" id="book"><div class="wrap">
+<div>
+<h2>Let’s make something <em>worth staring at</em></h2>
+<p style="opacity:.85">Tell us about the shoot. Fill the brief and it becomes a ready-to-send enquiry.</p>
+<div class="faq">
+<details><summary>Do you travel for shoots?</summary><p>Yes — location shoots are planned into the quote, including travel days.</p></details>
+<details><summary>How soon do we get images?</summary><p>Graded selects come first so you can pick; retouched finals follow after selection.</p></details>
+<details><summary>Can we bring our own model or stylist?</summary><p>Absolutely. Bring your team, or ask for help putting one together.</p></details>
+<details><summary>Who owns the images?</summary><p>Usage rights are agreed in writing before the shoot, matched to where the images will run.</p></details>
+</div>
+</div>
+<div>
+<form id="f" novalidate>
+<div class="row"><label>Your name<input id="fn" required autocomplete="name"></label><label>Email<input id="fe" type="email" required autocomplete="email"></label></div>
+<div class="row"><label>Shoot type<select id="ft"><option>Runway</option><option>Editorial</option><option>Commercial</option><option>Portfolio</option></select></label><label>Preferred date<input id="fd" type="date"></label></div>
+<label>The brief<textarea id="fm" placeholder="Concept, location, number of looks, where the images will be used"></textarea></label>
+<p id="err" role="alert" style="color:var(--fx);margin:0;font-weight:600"></p>
+<button class="btn solid" type="submit">Prepare enquiry</button>
+</form>
+<div class="ok" id="ok" aria-live="polite"><b>Your enquiry is ready — copy it and send it over.</b><pre id="brief"></pre><div><button class="btn solid" id="copy" type="button">Copy enquiry</button> <button class="btn" id="edit" type="button">Edit</button></div></div>
+</div>
+</div></section>
+
+<style>
+footer{background:var(--fx);color:#fff}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px;align-items:end}
+footer .big{font:800 clamp(44px,8vw,96px)/.9 "Bodoni Moda",serif}footer .big i{font-weight:500;color:var(--ac)}
+footer p{margin:4px 0;font-size:14px}
+</style>
+<footer class="band"><div class="wrap">
+<div class="big">Eye <i>Feast</i></div>
+<div><p>Photography by Ruhani Shah · Model: Ashika Singh</p><p>Fashion &amp; Editorial Photography · Est. 2026</p><p>© 2026 Eye Feast Photography. Gallery images via Unsplash, credited per frame.</p></div>
+</div></footer>
+
+<style>
+.lb{position:fixed;inset:0;z-index:50;background:#0d0409f2;color:#fff;display:none;grid-template-rows:auto 1fr auto;padding:16px}
+.lb.open{display:grid}
+.lb .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.lb .stage{display:grid;place-items:center;min-height:0;padding:12px 0}
+.lbph{position:relative;height:100%;aspect-ratio:3/4;max-width:100%;border-radius:6px;overflow:hidden}.lbph>svg,.lbph>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.lbph>img{background:#0d0409}
+.lb button{width:48px;height:48px;border-radius:50%;border:1.5px solid #fff8;background:none;color:#fff;font-size:20px;cursor:pointer}
+.lb .bot{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px}
+.lb .bot b{font:500 italic 22px "Bodoni Moda",serif}
+</style>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Image viewer">
+<div class="top"><span id="lbCount"></span><button id="lbX" aria-label="Close">×</button></div>
+<div class="stage" id="lbStage"></div>
+<div class="bot"><button id="lbP" aria-label="Previous image">←</button><div style="text-align:center"><b id="lbT"></b><div id="lbC"></div></div><button id="lbN" aria-label="Next image">→</button></div>
+</div>
+
+<script>
+{
+const PAL={Runway:[["#1b0712","#e0115f","#ffb3cf"],["#0f0a1f","#6d2ae0","#d6c2ff"],["#170a0a","#c2410c","#ffd0b0"]],
+Editorial:[["#0b1714","#0f766e","#b9f3e4"],["#1a1205","#b7791f","#ffe7a8"],["#120a16","#a21caf","#f7c6ff"]],
+Commercial:[["#f7efe9","#e9c9d6","#1a0a14"],["#eef3ff","#bcd0ff","#101632"],["#f4ffe0","#d7ff3a","#1a0a14"]]};
+const T={Runway:["First Look","Walk of Light","Velvet Turn","The Finale","Backstage Hour","Pit View","Last Pass"],
+Editorial:["Quiet Bloom","Paper Moon","Ink & Silk","Still Water","Gilded Hour"],
+Commercial:["Lookbook Nº1","Clean Line","Weekend Edit","Studio White","The Carry","Lime Drop"]};
+const IMG={Runway:[["1733322991133-2de13aa12c57","Ben Iwara"],["1733324961705-97bd6cd7f4ba","Ben Iwara"],["1762430790694-aedd36b4cb8c","Ken's Vision"],["1635279474047-ab3cda78bbe8","Chalo Garcia"],["1742237424056-ea5cbb674d66","lena ruffinatto"],["1603122630570-7fd434d470d0","Rudy Issa"],["1762430815576-6b69de7a1f5f","Ken's Vision"]],
+Editorial:[["1603189343302-e603f7add05a","Malicki M Beser"],["1562151270-c7d22ceb586a","Hong Nguyen"],["1574015974293-817f0ebebb74","Ayo Ogunseinde"],["1742832599361-7aa7decd73b4","Schayan Kasmaei"],["1662532577856-e8ee8b138a8b","Marjan Taghipour"]],
+Commercial:[["1515886657613-9f3515b0c78f","Dom Hill"],["1529139574466-a303027c1d8b","Katsiaryna Endruszkiewicz"],["1613915617430-8ab0fd7c6baf","Chyntia Juls"],["1571513722275-4b41940f54b8","Aiony Haust"],["1580478491436-fd6a937acc9e","Nicolas Ladino Silva"],["1601762603339-fd61e28b698a","Alireza Dolati"]]};
+const W=[0,4,9,13,16];
+const F=[];let k=0;
+for(const c of ["Runway","Editorial","Commercial"])T[c].forEach((t,i)=>{F.push({id:k,cat:c,title:t,img:IMG[c][i][0],by:IMG[c][i][1],pal:PAL[c][i%3],pose:(k*7+i)%3,wide:W.includes(k)});k++});
+const STORY=[{f:3,tag:"Runway",t:"The Finale",d:"A movement study shot from the pit — long lenses, hard key light and the split second the walk turns.",m:[["Category","Runway"],["Frames","7 published"],["Light","Single hard key + rim"]]},
+{f:9,tag:"Editorial",t:"Ink & Silk",d:"A slow, painterly editorial built on deep teal shadows and one stream of window light across the fabric.",m:[["Category","Editorial"],["Frames","5 published"],["Set","Studio, painted backdrop"]]},
+{f:13,tag:"Commercial",t:"Studio White",d:"A clean lookbook system — consistent angles and crops so every outfit reads the same on a product page.",m:[["Category","Commercial"],["Frames","6 published"],["Output","Web + social crops"]]}];
+
+function art(f,wide){
+ const [a,b,c]=f.pal,id="g"+f.id+(wide?"w":"")+Math.random().toString(36).slice(2,6);
+ const vw=wide?450:300,cx=wide?260:150,light=f.cat==="Commercial";
+ const fig=light?c:"#120610",edge=light?"#fff":c;
+ const body=[`M${cx} 128C${cx-30} 132 ${cx-40} 160 ${cx-34} 205L${cx-62} 400H${cx+62}L${cx+34} 205C${cx+40} 160 ${cx+30} 132 ${cx} 128Z`,
+ `M${cx} 128C${cx-42} 130 ${cx-54} 142 ${cx-56} 180L${cx-44} 262L${cx-34} 400H${cx+34}L${cx+44} 262L${cx+56} 180C${cx+54} 142 ${cx+42} 130 ${cx} 128Z`,
+ `M${cx} 128C${cx-36} 131 ${cx-46} 150 ${cx-46} 190L${cx-58} 400H${cx+58}L${cx+46} 190C${cx+46} 150 ${cx+36} 131 ${cx} 128Z`][f.pose];
+ const hair=f.pose===0?`<path d="M${cx-24} 92C${cx-26} 60 ${cx+26} 60 ${cx+24} 92L${cx+30} 168C${cx+18} 150 ${cx+20} 120 ${cx+18} 100Z" fill="${fig}"/>`:
+  f.pose===2?`<ellipse cx="${cx}" cy="74" rx="52" ry="9" fill="${fig}"/><path d="M${cx-24} 74C${cx-22} 46 ${cx+22} 46 ${cx+24} 74Z" fill="${fig}"/>`:
+  `<path d="M${cx-23} 90C${cx-20} 62 ${cx+20} 62 ${cx+23} 90C${cx+10} 78 ${cx-10} 78 ${cx-23} 90Z" fill="${fig}"/>`;
+ const extra=f.cat==="Runway"?Array.from({length:7},(_,i)=>`<line x1="${cx}" y1="300" x2="${(i-3)*vw/3+cx}" y2="400" stroke="${c}" stroke-opacity=".18"/>`).join(""):
+  f.cat==="Editorial"?`<text x="${wide?24:18}" y="${wide?120:380}" font-family="Bodoni Moda,serif" font-style="italic" font-size="${wide?90:64}" fill="${c}" fill-opacity=".22">${f.title.split(" ")[0]}</text>`:
+  `<rect x="${cx+44}" y="230" width="44" height="38" rx="6" fill="${b}" stroke="${fig}" stroke-width="3"/><path d="M${cx+54} 230c0-16 24-16 24 0" fill="none" stroke="${fig}" stroke-width="3"/>`;
+ return `<svg viewBox="0 0 ${vw} 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${f.title}, ${f.cat}"><defs>
+<linearGradient id="${id}b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${light?a:b}"/><stop offset="1" stop-color="${light?b:a}"/></linearGradient>
+<radialGradient id="${id}s" cx=".5" cy=".35" r=".6"><stop offset="0" stop-color="#fff" stop-opacity="${light?.6:.35}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<linearGradient id="${id}e" x1="0" x2="1"><stop offset=".55" stop-color="${fig}"/><stop offset="1" stop-color="${edge}"/></linearGradient></defs>
+<rect width="${vw}" height="400" fill="url(#${id}b)"/><ellipse cx="${cx}" cy="150" rx="${vw*.55}" ry="230" fill="url(#${id}s)"/>${extra}
+<ellipse cx="${cx}" cy="398" rx="90" ry="14" fill="#000" opacity=".28"/>
+<rect x="${cx-8}" y="112" width="16" height="22" fill="${fig}"/><ellipse cx="${cx}" cy="94" rx="21" ry="26" fill="url(#${id}e)"/>${hair}
+<path d="${body}" fill="url(#${id}e)"/><path d="${body}" fill="none" stroke="${edge}" stroke-opacity=".5" stroke-width="1.2"/></svg>`;
+}
+const esc=x=>String(x).replace(/[&<>"']/g,m=>"&#"+m.charCodeAt(0)+";");
+const src=(f,w)=>`https://images.unsplash.com/photo-${f.img}?auto=format&fit=crop&w=${w}&q=80`;
+function pic(f,wide,w){return `<div class="ph">${art(f,wide)}<img src="${src(f,w||(wide?1200:800))}" alt="${esc(f.title+', '+f.cat)}" loading="lazy" onerror="this.remove()"></div>`}
+const $=s=>document.querySelector(s);
+const cats=["All Work","Runway","Editorial","Commercial"];let cur="All Work",view=F;
+const pad=n=>String(n).padStart(2,"0");
+function tabs(){ $("#tabs").innerHTML=cats.map(c=>{const n=c==="All Work"?F.length:F.filter(f=>f.cat===c).length;return `<button aria-pressed="${c===cur}" data-c="${c}">${c}<sup>${pad(n)}</sup></button>`}).join("") }
+function grid(){ view=cur==="All Work"?F:F.filter(f=>f.cat===cur);
+ $("#grid").innerHTML=view.map((f,i)=>`<button class="card${f.wide&&cur==="All Work"?" wide":""}" data-i="${i}" style="animation-delay:${i*40}ms" aria-label="Open ${f.title}">${pic(f,f.wide&&cur==="All Work")}<figcaption><b>${f.title}</b><span>${f.cat}</span></figcaption></button>`).join("") }
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cur=b.dataset.c;tabs();grid();try{localStorage.setItem("ef-tab",cur)}catch(_){}});
+$("#grid").addEventListener("click",e=>{const b=e.target.closest(".card");if(b)openLb(view,+b.dataset.i)});
+try{const s=localStorage.getItem("ef-tab");if(cats.includes(s))cur=s}catch(_){}
+tabs();grid();
+$("#coverStack").innerHTML=[1,10,14].map(i=>`<figure data-f="${i}">${pic(F[i])}</figure>`).join("");
+$("#coverStack").addEventListener("click",e=>{const f=e.target.closest("figure");if(f)openLb(F,+f.dataset.f)});
+$("#duo").innerHTML=[8,17].map(i=>`<figure>${pic(F[i])}</figure>`).join("");
+$("#rail").innerHTML=STORY.map(s=>`<article class="story"><div class="pic">${pic(F[s.f],0,1000)}</div><div class="txt"><span class="tag">${s.tag}</span><h3>${s.t}</h3><p style="margin:0;color:var(--mut)">${s.d}</p><dl>${s.m.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl><button class="btn" data-c="${s.tag}">See all ${s.tag.toLowerCase()}</button></div></article>`).join("");
+$("#rail").addEventListener("click",e=>{const b=e.target.closest("button[data-c]");if(!b)return;cur=b.dataset.c;tabs();grid();$("#work").scrollIntoView()});
+const step=d=>{const r=$("#rail");r.scrollBy({left:d*r.querySelector(".story").offsetWidth,behavior:"smooth"})};
+$("#prev").onclick=()=>step(-1);$("#next").onclick=()=>step(1);
+$("#rail").addEventListener("keydown",e=>{if(e.key==="ArrowRight")step(1);if(e.key==="ArrowLeft")step(-1)});
+let L=[],li=0,last=null;
+function drawLb(){const f=L[li];$("#lbStage").innerHTML=`<div class="lbph">${art(f)}<img src="${src(f,1600)}" alt="${esc(f.title)}" onerror="this.remove()"></div>`;$("#lbT").textContent=f.title;$("#lbC").textContent=f.cat+" · Photo: "+f.by+" / Unsplash";$("#lbCount").textContent=pad(li+1)+" / "+pad(L.length)}
+function openLb(list,i){L=list;li=i;last=document.activeElement;drawLb();$("#lb").classList.add("open");document.body.style.overflow="hidden";$("#lbX").focus()}
+function closeLb(){$("#lb").classList.remove("open");document.body.style.overflow="";last&&last.focus()}
+const mv=d=>{li=(li+d+L.length)%L.length;drawLb()};
+$("#lbX").onclick=closeLb;$("#lbP").onclick=()=>mv(-1);$("#lbN").onclick=()=>mv(1);
+document.addEventListener("keydown",e=>{if(!$("#lb").classList.contains("open"))return;if(e.key==="Escape")closeLb();if(e.key==="ArrowRight")mv(1);if(e.key==="ArrowLeft")mv(-1)});
+let sx=0;$("#lb").addEventListener("touchstart",e=>sx=e.touches[0].clientX,{passive:true});$("#lb").addEventListener("touchend",e=>{const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>50)mv(d<0?1:-1)});
+const flds=["fn","fe","ft","fd","fm"];
+try{const d=JSON.parse(localStorage.getItem("ef-form")||"{}");flds.forEach(x=>{if(d[x])$("#"+x).value=d[x]})}catch(_){}
+$("#f").addEventListener("input",()=>{try{localStorage.setItem("ef-form",JSON.stringify(Object.fromEntries(flds.map(x=>[x,$("#"+x).value]))))}catch(_){}});
+$("#f").addEventListener("submit",e=>{e.preventDefault();const n=$("#fn").value.trim(),m=$("#fe").value.trim();
+ if(!n||!/^\S+@\S+\.\S+$/.test(m)){$("#err").textContent="Add your name and a valid email so we can reply.";return}
+ $("#err").textContent="";
+ $("#brief").textContent=`Hi Ruhani,\n\nI'd like to book a ${$("#ft").value.toLowerCase()} shoot${$("#fd").value?" on "+$("#fd").value:""}.\n\n${$("#fm").value.trim()||"Happy to share the brief on a call."}\n\n${n}\n${m}`;
+ $("#f").style.display="none";$("#ok").classList.add("show")});
+$("#edit").onclick=()=>{$("#ok").classList.remove("show");$("#f").style.display=""};
+$("#copy").onclick=async()=>{try{await navigator.clipboard.writeText($("#brief").textContent);$("#copy").textContent="Copied"}catch(_){$("#copy").textContent="Select the text above to copy"}};
+}
+</script>
+</body></html>
