@@ -36,12 +36,12 @@ a{color:inherit}.wrap{max-width:1240px;margin:auto}
 <style>
 .nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:12px max(5vw,16px)}
-.logo{font:800 22px "Bodoni Moda",serif;text-decoration:none;margin-right:auto;white-space:nowrap}.logo i{color:var(--fx)}.logo span{font:500 italic 20px "Bodoni Moda",serif}
+.logo{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--fx);color:#fff;font:800 26px/1 "Bodoni Moda",serif;text-decoration:none;margin-right:auto;box-shadow:0 4px 0 #1a0a14;transition:transform .08s,box-shadow .08s}.logo:active{transform:translateY(4px);box-shadow:none}
 .nav nav{display:flex;gap:4px 18px;flex-wrap:wrap;font-weight:600;font-size:15px}
 .nav nav a{text-decoration:none;padding:8px 0}.nav nav a:hover{color:var(--fx)}
 </style>
 <header class="nav"><div class="wrap">
-<a class="logo" href="#top">Eye <i>Feast</i> <span>Photography</span></a>
+<a class="logo" href="#top" aria-label="Back to top">E</a>
 <nav><a href="#new">New Collection<span class="pill">NEW</span></a><a href="#work">Work</a><a href="#stories">Stories</a><a href="#studio">Team</a><a href="#services">Services</a><a href="#book">Book a shoot</a></nav>
 </div></header>
 
