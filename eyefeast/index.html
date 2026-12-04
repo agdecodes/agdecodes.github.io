@@ -34,14 +34,13 @@ a{color:inherit}.wrap{max-width:1240px;margin:auto}
 </style></head><body>
 
 <style>
-.nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:12px max(5vw,16px)}
-.logo{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--fx);color:#fff;font:800 26px/1 "Bodoni Moda",serif;text-decoration:none;margin-right:auto;box-shadow:0 4px 0 #1a0a14;transition:transform .08s,box-shadow .08s}.logo:active{transform:translateY(4px);box-shadow:none}
-.nav nav{display:flex;gap:4px 18px;flex-wrap:wrap;font-weight:600;font-size:15px}
-.nav nav a{text-decoration:none;padding:8px 0}.nav nav a:hover{color:var(--fx)}
+.nav{position:absolute;top:0;left:0;right:0;z-index:20;background:none;color:#fff}
+.nav .wrap{display:flex;justify-content:flex-end;padding:18px max(5vw,16px)}
+.nav nav{display:flex;gap:4px 22px;flex-wrap:wrap;justify-content:flex-end;font-weight:700;font-size:15px}
+@media(max-width:600px){.nav .wrap{padding:12px 16px}.nav nav{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;gap:18px;scrollbar-width:none;mask-image:linear-gradient(90deg,#000 85%,transparent)}.nav nav a{white-space:nowrap}}
+.nav nav a{flex:none;text-decoration:none;padding:10px 0;text-underline-offset:6px}.nav nav a:hover{text-decoration:underline;text-decoration-color:var(--ac);text-decoration-thickness:3px}
 </style>
 <header class="nav"><div class="wrap">
-<a class="logo" href="#top" aria-label="Back to top">E</a>
 <nav><a href="#new">New Collection<span class="pill">NEW</span></a><a href="#work">Work</a><a href="#stories">Stories</a><a href="#studio">Team</a><a href="#services">Services</a><a href="#book">Book a shoot</a></nav>
 </div></header>
 
@@ -70,7 +69,7 @@ a{color:inherit}.wrap{max-width:1240px;margin:auto}
 @keyframes run{to{transform:translateX(-50%)}}
 @media(max-width:760px){.cover .wrap{grid-template-columns:1fr}.stack3{height:420px}}
 </style>
-<section class="cover band" id="top"><div class="wrap">
+<section class="cover band" id="top" style="padding-top:clamp(84px,9vw,128px)"><div class="wrap">
 <div>
 <h1><span class="l1">Eye Feast</span><em class="l2">Photography</em></h1>
 <p>Fashion, framed to be devoured. Runway heat, editorial drama and campaign polish — bold light, strong silhouettes and frames made to be stared at.</p>
@@ -117,14 +116,14 @@ a{color:inherit}.wrap{max-width:1240px;margin:auto}
 <div class="head rv"><div><h2>New Collection <em>— The Couture Edit</em></h2><p>Eight fresh looks, shot for the season: sequins, satin, scarlet and sculpted tailoring. Swipe through, tap any look to see it full screen.</p></div>
 <div class="ctrl"><button id="nPrev" aria-label="Previous look">←</button><button id="nNext" aria-label="Next look">→</button></div></div>
 <div class="looks" id="looks" tabindex="0" aria-label="New collection looks"></div>
-<p class="note" style="color:#c9aebd">Look names and collection copy are sample text; photos via Unsplash, credited in the viewer.</p>
+<p class="note" style="color:#c9aebd">Photography via Unsplash — each photographer is credited when you open a look.</p>
 </div></section>
 
 <section class="band" id="work"><div class="wrap">
 <div class="head rv"><div><h2>The work</h2><p>Every frame from the archive. Filter by category, then tap any image to open it full screen.</p></div>
 <div class="tabs" id="tabs" role="toolbar" aria-label="Filter by category"></div></div>
 <div class="grid" id="grid"></div>
-<p class="note">Images are free-to-use Unsplash photos, each credited to its photographer in the viewer; frame titles and project copy are sample text until original shoots are added.</p>
+<p class="note">Photography via Unsplash — each photographer is credited when you open a frame.</p>
 </div></section>
 
 <style>
@@ -203,7 +202,7 @@ select option{color:#1a0a14}textarea{min-height:120px;resize:vertical}
 <section class="band book" id="book"><div class="wrap">
 <div>
 <h2>Let’s make something <em>worth staring at</em></h2>
-<p style="opacity:.85">Tell us about the shoot. Fill the brief and it becomes a ready-to-send enquiry.</p>
+<p style="opacity:.85">Tell us about the shoot — concept, date, looks — and the team will get back to you with ideas and a tailored quote.</p>
 <div class="faq">
 <details><summary>Do you travel for shoots?</summary><p>Yes — location shoots are planned into the quote, including travel days.</p></details>
 <details><summary>How soon do we get images?</summary><p>Graded selects come first so you can pick; retouched finals follow after selection.</p></details>
@@ -212,14 +211,16 @@ select option{color:#1a0a14}textarea{min-height:120px;resize:vertical}
 </div>
 </div>
 <div>
-<form id="f" novalidate>
-<div class="row"><label>Your name<input id="fn" required autocomplete="name"></label><label>Email<input id="fe" type="email" required autocomplete="email"></label></div>
-<div class="row"><label>Shoot type<select id="ft"><option>Runway</option><option>Editorial</option><option>Commercial</option><option>Portfolio</option></select></label><label>Preferred date<input id="fd" type="date"></label></div>
-<label>The brief<textarea id="fm" placeholder="Concept, location, number of looks, where the images will be used"></textarea></label>
+<form id="f" name="enquiry" method="POST" data-netlify="true" netlify-honeypot="company" novalidate>
+<input type="hidden" name="form-name" value="enquiry"><p hidden><label>Company<input name="company" tabindex="-1" autocomplete="off"></label></p>
+<div class="row"><label>Your name<input id="fn" name="name" required autocomplete="name"></label><label>Email<input id="fe" name="email" type="email" required autocomplete="email"></label></div>
+<div class="row"><label>Shoot type<select id="ft" name="shoot_type"><option>New Collection</option><option>Runway</option><option>Editorial</option><option>Commercial</option><option>Portfolio</option></select></label><label>Preferred date<input id="fd" name="preferred_date" type="date"></label></div>
+<label>Phone (optional)<input id="fp" name="phone" type="tel" autocomplete="tel" inputmode="tel"></label>
+<label>The brief<textarea id="fm" name="brief" placeholder="Concept, location, number of looks, where the images will be used"></textarea></label>
 <p id="err" role="alert" style="color:var(--fx);margin:0;font-weight:600"></p>
-<button class="btn solid" type="submit">Prepare enquiry</button>
+<button class="btn solid" type="submit" id="send" style="justify-self:start">Send enquiry →</button>
 </form>
-<div class="ok" id="ok" aria-live="polite"><b>Your enquiry is ready — copy it and send it over.</b><pre id="brief"></pre><div><button class="btn solid" id="copy" type="button">Copy enquiry</button> <button class="btn" id="edit" type="button">Edit</button></div></div>
+<div class="ok" id="ok" aria-live="polite"><b style="font:800 24px 'Bodoni Moda',serif">Thank you — your enquiry is in ✦</b><pre id="brief"></pre><div><button class="btn" id="edit" type="button">Send another enquiry</button></div></div>
 </div>
 </div></section>
 
@@ -324,14 +325,17 @@ const mv=d=>{li=(li+d+L.length)%L.length;drawLb()};
 $("#lbX").onclick=closeLb;$("#lbP").onclick=()=>mv(-1);$("#lbN").onclick=()=>mv(1);
 document.addEventListener("keydown",e=>{if(!$("#lb").classList.contains("open"))return;if(e.key==="Escape")closeLb();if(e.key==="ArrowRight")mv(1);if(e.key==="ArrowLeft")mv(-1)});
 let sx=0;$("#lb").addEventListener("touchstart",e=>sx=e.touches[0].clientX,{passive:true});$("#lb").addEventListener("touchend",e=>{const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>50)mv(d<0?1:-1)});
-const flds=["fn","fe","ft","fd","fm"];
+const flds=["fn","fe","ft","fd","fp","fm"];
+{const d=new Date(),z=x=>String(x).padStart(2,"0");$("#fd").min=`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`}
 try{const d=JSON.parse(localStorage.getItem("ef-form")||"{}");flds.forEach(x=>{if(d[x])$("#"+x).value=d[x]})}catch(_){}
 $("#f").addEventListener("input",()=>{try{localStorage.setItem("ef-form",JSON.stringify(Object.fromEntries(flds.map(x=>[x,$("#"+x).value]))))}catch(_){}});
 $("#f").addEventListener("submit",e=>{e.preventDefault();const n=$("#fn").value.trim(),m=$("#fe").value.trim();
  if(!n||!/^\S+@\S+\.\S+$/.test(m)){$("#err").textContent="Add your name and a valid email so we can reply.";return}
- $("#err").textContent="";
- $("#brief").textContent=`Hi Eye Feast team,\n\nI'd like to book a ${$("#ft").value.toLowerCase()} shoot${$("#fd").value?" on "+$("#fd").value:""}.\n\n${$("#fm").value.trim()||"Happy to share the brief on a call."}\n\n${n}\n${m}`;
- $("#f").style.display="none";$("#ok").classList.add("show")});
+ $("#err").textContent="";const b=$("#send");b.disabled=true;b.textContent="Sending…";
+ fetch("/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams(new FormData($("#f"))).toString()})
+ .then(r=>{if(!r.ok)throw 0;$("#brief").textContent=`We've received your ${$("#ft").value.toLowerCase()} shoot enquiry, ${n}. The team will reply to ${m}.`;$("#f").style.display="none";$("#ok").classList.add("show");try{localStorage.removeItem("ef-form")}catch(_){}})
+ .catch(()=>{$("#err").textContent="Couldn't send right now — please check your connection and try again."})
+ .finally(()=>{b.disabled=false;b.textContent="Send enquiry →"})});
 const NC=F.filter(f=>f.cat==="New Collection");
 $("#looks").innerHTML=NC.map((f,i)=>`<button class="look tilt" data-i="${i}" aria-label="Open look ${i+1}, ${esc(f.title)}"><span class="tag">Look ${pad(i+1)}</span>${pic(f,0,700)}<i class="glare"></i><figcaption><b>${esc(f.title)}</b><span>${NOTE[i]}</span></figcaption></button>`).join("");
 $("#looks").addEventListener("click",e=>{const b=e.target.closest(".look");if(b)openLb(NC,+b.dataset.i)});
@@ -342,8 +346,7 @@ const still=matchMedia("(prefers-reduced-motion:reduce)").matches,hov=matchMedia
 if(hov&&!still){document.addEventListener("pointermove",e=>{const t=e.target.closest&&e.target.closest(".tilt");document.querySelectorAll(".tilt.on").forEach(x=>{if(x!==t){x.classList.remove("on");x.style.transform=""}});if(!t)return;const r=t.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;t.classList.add("on");t.style.transform=`perspective(900px) rotateY(${(x-.5)*14}deg) rotateX(${(.5-y)*12}deg) scale(1.02)`;t.style.setProperty("--gx",x*100+"%");t.style.setProperty("--gy",y*100+"%")})}
 document.addEventListener("pointerdown",e=>{if(e.target.closest(".btn,.tabs button,.sticker,.ctrl button")){try{navigator.vibrate&&navigator.vibrate(10)}catch(_){}}});
 if("IntersectionObserver" in window){const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}}),{threshold:.12});document.querySelectorAll(".rv,.svc article,.steps div,.team li").forEach(el=>{el.classList.add("rv");io.observe(el)})}else document.querySelectorAll(".rv").forEach(el=>el.classList.add("in"));
-$("#edit").onclick=()=>{$("#ok").classList.remove("show");$("#f").style.display=""};
-$("#copy").onclick=async()=>{try{await navigator.clipboard.writeText($("#brief").textContent);$("#copy").textContent="Copied"}catch(_){$("#copy").textContent="Select the text above to copy"}};
+$("#edit").onclick=()=>{$("#f").reset();$("#ok").classList.remove("show");$("#f").style.display=""};
 }
 </script>
 </body></html>
