@@ -213,10 +213,11 @@ select option{color:#1a0a14}textarea{min-height:120px;resize:vertical}
 <div>
 <form id="f" name="enquiry" method="POST" data-netlify="true" netlify-honeypot="company" novalidate>
 <input type="hidden" name="form-name" value="enquiry"><p hidden><label>Company<input name="company" tabindex="-1" autocomplete="off"></label></p>
-<div class="row"><label>Your name<input id="fn" name="name" required autocomplete="name"></label><label>Email<input id="fe" name="email" type="email" required autocomplete="email"></label></div>
+<div class="row"><label><span>Your name <span style="color:var(--fx)" aria-hidden="true">*</span></span><input id="fn" name="name" required autocomplete="name"></label><label><span>Email <span style="color:var(--fx)" aria-hidden="true">*</span></span><input id="fe" name="email" type="email" required autocomplete="email"></label></div>
 <div class="row"><label>Shoot type<select id="ft" name="shoot_type"><option>New Collection</option><option>Runway</option><option>Editorial</option><option>Commercial</option><option>Portfolio</option></select></label><label>Preferred date<input id="fd" name="preferred_date" type="date"></label></div>
-<label>Phone (optional)<input id="fp" name="phone" type="tel" autocomplete="tel" inputmode="tel"></label>
+<label><span>Phone <span style="color:var(--fx)" aria-hidden="true">*</span></span><input id="fp" name="phone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="+91 98765 43210"></label>
 <label>The brief<textarea id="fm" name="brief" placeholder="Concept, location, number of looks, where the images will be used"></textarea></label>
+<p style="margin:0;font-size:13px;opacity:.7"><span style="color:var(--fx)">*</span> Required</p>
 <p id="err" role="alert" style="color:var(--fx);margin:0;font-weight:600"></p>
 <button class="btn solid" type="submit" id="send" style="justify-self:start">Send enquiry →</button>
 </form>
@@ -330,7 +331,10 @@ const flds=["fn","fe","ft","fd","fp","fm"];
 try{const d=JSON.parse(localStorage.getItem("ef-form")||"{}");flds.forEach(x=>{if(d[x])$("#"+x).value=d[x]})}catch(_){}
 $("#f").addEventListener("input",()=>{try{localStorage.setItem("ef-form",JSON.stringify(Object.fromEntries(flds.map(x=>[x,$("#"+x).value]))))}catch(_){}});
 $("#f").addEventListener("submit",e=>{e.preventDefault();const n=$("#fn").value.trim(),m=$("#fe").value.trim();
- if(!n||!/^\S+@\S+\.\S+$/.test(m)){$("#err").textContent="Add your name and a valid email so we can reply.";return}
+ const ph=$("#fp").value.trim(),dg=ph.replace(/\D/g,"");
+ if(!n){$("#err").textContent="Please add your name.";$("#fn").focus();return}
+ if(!/^\S+@\S+\.\S+$/.test(m)){$("#err").textContent="Please add a valid email address.";$("#fe").focus();return}
+ if(dg.length<10||dg.length>15){$("#err").textContent="Please add a valid phone number (at least 10 digits).";$("#fp").focus();return}
  $("#err").textContent="";const b=$("#send");b.disabled=true;b.textContent="Sending…";
  fetch("/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams(new FormData($("#f"))).toString()})
  .then(r=>{if(!r.ok)throw 0;$("#brief").textContent=`We've received your ${$("#ft").value.toLowerCase()} shoot enquiry, ${n}. The team will reply to ${m}.`;$("#f").style.display="none";$("#ok").classList.add("show");try{localStorage.removeItem("ef-form")}catch(_){}})
