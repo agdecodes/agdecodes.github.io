@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Airport Operations Case Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a case study shown to interviewers, confident and exact
+   IDEA an airport departures board and wayfinding signage guiding a passenger gate to gate
+   PICTURE a split-flap board of the headline numbers, then one live chart or diagram per stop
+   COLOUR white ground, signage yellow #ffcd00 fields, graphite #1e2226 boards, coral for trouble, green for good
+   TYPE Barlow Condensed for board and titles, Barlow for text
+   LAYOUT top bar with route of 16 stops and player controls; one stop on stage at a time, text left picture right, stacked on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#15181b,#eef0f2);--soft:light-dark(#5b636b,#a8b0b8);--line:light-dark(#e3e6e9,#2b3036);--panel:light-dark(#f3f4f5,#1b1e22);--sign:#ffcd00;--signInk:#15181b;--board:#1e2226;--boardInk:#f4f1e6;--bad:light-dark(#d1462b,#ff7a5c);--good:light-dark(#18804f,#4cc98a);--info:light-dark(#1f5fa6,#78acef);--track:light-dark(#eceef0,#262a2f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,Arial,sans-serif;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+p{margin:0 0 12px}
+b,strong{font-weight:700}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.bad{color:var(--bad)}.good{color:var(--good)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:var(--sign);color:var(--signInk);padding:10px max(4vw,16px) 0}
+.toprow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700}
+.brand svg{flex:none}
+.brand span{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-size:22px;line-height:1}
+.brand small{display:block;font:500 13px Barlow,Arial,sans-serif;opacity:.8}
+.ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.btn{font:600 15px Barlow,Arial,sans-serif;border:0;border-radius:8px;min-height:40px;min-width:40px;padding:0 12px;background:var(--signInk);color:var(--sign);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn.ghost{background:transparent;color:var(--signInk);box-shadow:inset 0 0 0 2px var(--signInk)}
+.btn:focus-visible,.stop:focus-visible,.chip:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--info);outline-offset:2px}
+select.btn{appearance:none;padding-right:12px}
+.route{display:flex;gap:2px;overflow-x:auto;margin-top:10px;scrollbar-width:none}
+.route::-webkit-scrollbar{display:none}
+.stop{flex:1 0 auto;border:0;background:transparent;color:var(--signInk);font:600 13px Barlow,Arial,sans-serif;padding:6px 8px 10px;cursor:pointer;position:relative;text-align:left;white-space:nowrap;opacity:.62}
+.stop i{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:2px solid var(--signInk);font-size:11px;margin-right:5px}
+.stop.done{opacity:.85}.stop.done i{background:var(--signInk);color:var(--sign)}
+.stop.on{opacity:1}.stop.on i{background:var(--signInk);color:var(--sign)}
+.stop b{position:absolute;left:0;right:0;bottom:0;height:4px;background:color-mix(in srgb,var(--signInk) 15%,transparent)}
+.stop b em{display:block;height:100%;width:0;background:var(--signInk)}
+.stop.done b em{width:100%}
+.status{font:500 13px Barlow,Arial,sans-serif;opacity:.85;min-width:9em}
+</style>
+<header class="top" id="top">
+  <div class="toprow">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="7" fill="#15181b"/><path d="M8 19l6-1 6-9h3l-3 9 6-1 2-3h2l-1 5 1 5h-2l-2-3-6-1 3 9h-3l-6-9-6-1z" fill="#ffcd00"/></svg>
+      <div><span>Airport Operations</span><small>Case study · Abhinav Goyal · AG Analytics</small></div>
+    </div>
+    <div class="ctrl" role="group" aria-label="Tour controls">
+      <button class="btn ghost" id="prev" aria-label="Previous stop">◀</button>
+      <button class="btn" id="play" aria-label="Pause tour">❚❚ Pause</button>
+      <button class="btn ghost" id="next" aria-label="Next stop">▶</button>
+      <select class="btn ghost" id="speed" aria-label="Reading pace">
+        <option value="1.3">Relaxed pace</option>
+        <option value="1" selected>Normal pace</option>
+        <option value="0.75">Quick pace</option>
+      </select>
+      <button class="btn ghost" id="mode">Read as one page</button>
+      <span class="status" id="status" aria-live="polite"></span>
+    </div>
+  </div>
+  <nav class="route" id="route" aria-label="Case study stops"></nav>
+</header>
+
+<style>
+.stage{max-width:1240px;margin:0 auto;padding:clamp(22px,3.4vw,48px) max(4vw,16px) 56px}
+.step{display:none;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3.5vw,48px);align-items:start}
+.step.on{display:grid;animation:rise .6s ease both}
+body.all .step{display:grid;padding-block:36px;border-top:1px solid var(--line)}
+body.all .step:first-child{border-top:0}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.kick{display:inline-flex;align-items:center;gap:8px;background:var(--board);color:var(--sign);font:700 14px "Barlow Condensed","Arial Narrow",Arial,sans-serif;padding:4px 10px;border-radius:4px;margin-bottom:14px}
+.step h2{font-size:clamp(32px,4.2vw,50px);margin-bottom:14px}
+.lead{font-size:18px;color:var(--ink)}
+.txt p{color:var(--soft)}.txt p b{color:var(--ink)}
+.say{border-left:4px solid var(--sign);background:var(--panel);padding:12px 14px;border-radius:0 8px 8px 0;margin:14px 0;color:var(--ink)}
+.say small{display:block;font-weight:600;color:var(--soft);margin-bottom:2px}
+.pic{background:var(--panel);border-radius:14px;padding:clamp(16px,2.4vw,26px);min-height:320px}
+.pic h3{font-size:22px;margin-bottom:12px}
+.note{font-size:13px;color:var(--soft);margin-top:10px}
+@media(max-width:820px){.step,.step.on,body.all .step{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="stage" id="stage">
+
+<!-- 0 COVER -->
+<section class="step" data-t="Arrival" id="s0">
+  <style>
+  .board{background:var(--board);color:var(--boardInk);border-radius:12px;padding:16px;font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;box-shadow:inset 0 -6px 0 #15181b}
+  .board .hd{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;color:var(--sign);font-size:15px;font-weight:600;padding:0 4px 8px;border-bottom:1px solid #3a4046}
+  .brow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:10px 4px;border-bottom:1px solid #30353b}
+  .brow:last-child{border-bottom:0}
+  .flap{font-size:clamp(18px,2.3vw,26px);font-weight:600;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .flap.v{color:#fff;text-align:right;font-variant-numeric:tabular-nums}
+  .tag{font:700 13px Barlow,Arial,sans-serif;padding:3px 8px;border-radius:4px;white-space:nowrap}
+  .tag.r{background:#ff6b4a;color:#1a0c08}.tag.g{background:#4cc98a;color:#062014}.tag.y{background:var(--sign);color:#15181b}
+  .cover h2{font-size:clamp(40px,5.6vw,68px)}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+  .chip{font:600 14px Barlow,Arial,sans-serif;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:6px 12px}
+  .start{margin-top:8px;font-size:15px;color:var(--soft)}
+  </style>
+  <div class="txt cover">
+    <div class="kick">Case study · Power BI · Board recommendation</div>
+    <h2>More passengers came through. Fewer of them bought anything.</h2>
+    <p class="lead">An international airport faced late flights, crowded terminals and falling retail revenue. The board asked one question: <b>should we fix efficiency or push retail?</b> This is how I answered it, from 8 raw files to a dashboard and a 90-day plan.</p>
+    <div class="meta"><span class="chip">5 airports · 20 terminals · 200 gates</span><span class="chip">2,000 flights</span><span class="chip">410,521 passengers</span><span class="chip">Jan 2023 – Dec 2024</span></div>
+    <p class="start">The tour moves on by itself at reading pace. Pause any time, or jump to a stop in the yellow route above.</p>
+  </div>
+  <div class="board" role="table" aria-label="Headline numbers">
+    <div class="hd" role="row"><span role="columnheader">Departures · headline numbers</span><span role="columnheader">Value</span><span role="columnheader">Status</span></div>
+    <div id="boardRows"></div>
+  </div>
+</section>
+
+<!-- 1 BRIEF -->
+<section class="step" data-t="The brief" id="s1">
+  <style>
+  .signs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .sign{background:var(--board);color:var(--boardInk);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px}
+  .sign svg{width:44px;height:44px}
+  .sign h4{margin:0;font:700 20px "Barlow Condensed","Arial Narrow",Arial,sans-serif;color:var(--sign)}
+  .sign p{margin:0;font-size:14px;color:#cfd3d7}
+  .q{margin-top:14px;background:var(--sign);color:var(--signInk);border-radius:10px;padding:16px 18px;font:600 clamp(20px,2.4vw,26px)/1.2 "Barlow Condensed","Arial Narrow",Arial,sans-serif}
+  .q small{display:block;font:500 13px Barlow,Arial,sans-serif;margin-bottom:4px}
+  @media(max-width:560px){.signs{grid-template-columns:minmax(0,1fr)}}
+  </style>
+  <div class="txt">
+    <div class="kick">Stop 1 · The problem statement</div>
+    <h2>Three complaints at once, and one question from the board</h2>
+    <p class="lead">A major international airport is hearing three complaints together: <b>flights are late</b>, <b>terminals are crowded</b> and <b>retail revenue is falling</b>.</p>
+    <p>Leadership doesn't want three separate reports. They want one view that balances <b>efficiency</b> (how smoothly the airport runs), <b>passenger experience</b> (how much time people lose waiting) and <b>revenue</b> (how much each passenger brings in).</p>
+    <p>Each complaint maps to one data file, so each one can be checked with a number before anyone argues about it.</p>
+  </div>
+  <div class="pic">
+    <div class="signs">
+      <div class="sign"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="8" fill="#ffcd00"/><path d="M9 25l8-1 8-12h4l-4 12 8-1 3-4h3l-2 6 2 6h-3l-3-4-8-1 4 12h-4l-8-12-8-1z" fill="#15181b"/></svg><h4>Flights are late</h4><p>Checked in the flights file: on-time %, average delay, gate use.</p></div>
+      <div class="sign"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="8" fill="#ffcd00"/><g fill="#15181b"><circle cx="14" cy="13" r="4"/><circle cx="30" cy="13" r="4"/><circle cx="22" cy="16" r="4"/><path d="M8 34c0-7 3-12 6-12s6 5 6 12zM24 34c0-7 3-12 6-12s6 5 6 12zM15 36c0-7 3-13 7-13s7 6 7 13z"/></g></svg><h4>Terminals are crowded</h4><p>Checked in the passenger flow file: volume and wait time.</p></div>
+      <div class="sign"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="8" fill="#ffcd00"/><path d="M11 16h22l-2 20H13z" fill="#15181b"/><path d="M16 16c0-5 3-8 6-8s6 3 6 8" stroke="#15181b" stroke-width="3" fill="none"/></svg><h4>Retail is falling</h4><p>Checked in the retail sales file, per passenger, not just in total.</p></div>
+    </div>
+    <div class="q"><small>The board's question, from the brief</small>"Provide business recommendations: focus on efficiency or retail revenue?"</div>
+  </div>
+</section>
+
+<!-- 2 DELIVERABLES -->
+<section class="step" data-t="What they asked" id="s2">
+  <style>
+  .asks{display:grid;gap:6px}
+  .ask{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:15px}
+  .ask span:first-child b{display:block;font-size:15px}
+  .ask span:first-child{color:var(--soft);font-size:14px}
+  .st{font:700 12px Barlow,Arial,sans-serif;padding:3px 8px;border-radius:4px;white-space:nowrap}
+  .st.d{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
+  .st.a{background:color-mix(in srgb,var(--sign) 40%,transparent);color:var(--ink)}
+  .st.n{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+  </style>
+  <div class="txt">
+    <div class="kick">Stop 2 · What the brief asked for</div>
+    <h2>Five business questions, a full Power BI build, and a board deck</h2>
+    <p class="lead">The one-page brief asked for business answers <b>and</b> a technically complete report.</p>
+    <p><b>Business:</b> track on-time performance, delay and gate use; monitor passenger volume and waits; analyse retail revenue per passenger; find ground-service bottlenecks such as baggage; recommend efficiency or retail.</p>
+    <p><b>Technical:</b> load the Excel/CSV files, a snowflake data model with an Airport → Terminal → Gate hierarchy and a flight–gate bridge table, DAX measures (on-time %, rolling 30-day trend, revenue per passenger, airline ranking with RANKX, a What-If parameter), a bullet chart, drill-through to flight detail, security by department and accessibility.</p>
+    <div class="say"><small>How I report gaps</small>Everything the data could support is built. Where the data or tool couldn't (turnaround needs actual times, gate % needs capacity, paginated reports need Report Builder), I built the closest honest version and labelled it.</div>
+  </div>
+  <div class="pic">
+    <h3>Every requirement, ticked or explained</h3>
+    <div class="asks" id="asks"></div>
+  </div>
+</section>
+
+<!-- 3 DATA -->
+<section class="step" data-t="The 8 files" id="s3">
+  <style>
+  .files{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .file{border:2px solid var(--line);background:var(--bg);border-radius:10px;padding:10px;cursor:pointer;text-align:left;font:inherit;color:inherit;transition:border-color .3s,transform .3s}
+  .file small{display:block;font-size:12px;font-weight:600;color:var(--soft)}
+  .file b{display:block;font:700 17px "Barlow Condensed","Arial Narrow",Arial,sans-serif;overflow-wrap:anywhere}
+  .file span{font-size:13px;color:var(--soft)}
+  .file.dim{border-top:5px solid var(--info)}.file.fact{border-top:5px solid var(--sign)}
+  .file.sel{border-color:var(--ink);transform:translateY(-3px)}
+  .joins{font-size:13px;color:var(--soft);text-align:center;padding:6px 0;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+  .joins b{color:var(--ink)}
+  .fdet{margin-top:12px;background:var(--board);color:var(--boardInk);border-radius:10px;padding:14px 16px;min-height:150px}
+  .fdet h4{margin:0 0 4px;font:700 22px "Barlow Condensed","Arial Narrow",Arial,sans-serif;color:var(--sign)}
+  .fdet .g{font-size:14px;color:#cfd3d7;margin-bottom:8px}
+  .fdet p{margin:0;font-size:15px}
+  @media(max-width:560px){.files{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  </style>
+  <div class="txt">
+    <div class="kick">Stop 3 · The data</div>
+    <h2>Eight files: four describe things, four record events</h2>
+    <p class="lead">Before any chart, the first job is to know what one row of each file means: its <b>grain</b>.</p>
+    <p><b>Dimensions</b> (blue) describe who, where and when: airlines, gates, days and staff. <b>Facts</b> (yellow) record what happened: flights, baggage handling, passenger counts and retail sales.</p>
+    <p>They connect on three keys: <b>DateKey</b> to the calendar, <b>GateID</b> to the gate list and <b>FlightID</b> from baggage to flights. The staff file links to nothing, so it can't explain delays; it is used only for security roles.</p>
+    <p>The tour steps through each file. Tap any file to read it yourself.</p>
+  </div>
+  <div class="pic">
+    <div class="files" id="dims"></div>
+    <div class="joins"><span><b>DateKey</b> → every fact</span><span><b>GateID</b> → flights, passengers, retail</span><span><b>AirlineID</b> → flights</span><span><b>FlightID</b> → baggage</span></div>
+    <div class="files" id="facts"></div>
+    <div class="fdet" id="fdet" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- 4 TRAPS -->
+<section class="step" data-t="Four traps" id="s4">
+  <style>
+  .traps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .trap{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px}
+  .trap h4{margin:0 0 6px;font:700 20px "Barlow Condensed","Arial Narrow",Arial,sans-serif}
+  .trap p{margin:0;font-size:15px;color:var(--soft)}
+  .trap .fix{display:block;margin-top:8px;font-size:14px;color:var(--good);font-weight:600}
+  .trap .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:6px;background:var(--bad);color:#fff;font:700 16px "Barlow Condensed","Arial Narrow",Arial,sans-serif;margin-bottom:8px}
+  @media(max-width:560px){.traps{grid-template-columns:minmax(0,1fr)}}
+  </style>
+  <div class="txt">
+    <div class="kick">Stop 4 · Cleaning the data</div>
+    <h2>Four traps that would have quietly broken the numbers</h2>
+    <p class="lead">A naive load gives wrong answers that still look reasonable. These four had to be caught first.</p>
+    <p>The most important rule: <b>a blank is not a zero</b>. 200 flights have no recorded delay. Counting them as "0 minutes late" would make punctuality look better than it is.</p>
+    <p>Every fix was done in Power Query, so the report refreshes cleanly each time the files are reloaded.</p>
+  </div>
+  <div class="pic">
+    <div class="traps">
+      <div class="trap"><span class="n">1</span><h4>Fake Excel files</h4><p>All 8 files end in .xls but are plain CSV text, so the Excel connector fails.</p><span class="fix">Loaded with the Text/CSV connector</span></div>
+      <div class="trap"><span class="n">2</span><h4>Whole rows in quotes</h4><p>Three files wrap each line in quotes, e.g. "1,JFK,T1,G01", so everything lands in one column.</p><span class="fix">Split correctly in Power Query</span></div>
+      <div class="trap"><span class="n">3</span><h4>Blanks that are not zero</h4><p>200 flight delays, 81 wait times and 25 baggage delays are empty.</p><span class="fix">Kept as "not recorded", left out of averages</span></div>
+      <div class="trap"><span class="n">4</span><h4>Misleading names and dates</h4><p>"DimAirport" is really a list of 200 gates. Baggage dates match their flight's date only 1 time in 1,000.</p><span class="fix">Gate → Terminal → Airport model; baggage dated through its flight</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 METHOD -->
+<section class="step" data-t="Method" id="s5">
+  <style>
+  .tree{display:grid;gap:10px;justify-items:center}
+  .node{background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px 14px;text-align:center;opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s}
+  .node b{display:block;font:700 18px "Barlow Condensed","Arial Narrow",Arial,sans-serif}
+  .node span{font-size:14px}
+  .node.x{border-color:var(--bad)}.node.ok{border-color:var(--good)}
+  .node.root{background:var(--board);color:var(--boardInk);border-color:var(--board)}
+  .lvl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;position:relative}
+  .lvl.l2{width:100%}
+  .lvl.l2 .node{grid-column:2}
+  .sub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%}
+  .on .node{opacity:1;transform:none}
+  .on .lvl .node{transition-delay:.8s}.on .sub .node{transition-delay:1.8s}
+  .eq{margin-top:14px;text-align:center;font:600 18px "Barlow Condensed","Arial Narrow",Arial,sans-serif;color:var(--soft)}
+  .qs{margin:0;padding-left:20px;color:var(--soft)}
+  .qs li{margin-bottom:6px}.qs b{color:var(--ink)}
+  </style>
+  <div class="txt">
+    <div class="kick">Stop 5 · How I attacked it</div>
+    <h2>Turn "retail is falling" into maths, then test each piece</h2>
+    <p class="lead">Retail sales = passengers × share who bought × average basket.</p>
+    <ol class="qs">
+      <li><b>What decision is this for?</b> Efficiency vs retail. Any chart that doesn't help that decision is decoration.</li>
+      <li><b>What does each word mean in numbers?</b> The brief never defined "on time", so I used the industry's 15-minute rule and wrote every definition down.</li>
+      <li><b>What can the data support?</b> No gate capacity and no actual times, so no true utilization % and no turnaround.</li>
+      <li><b>What would change my mind?</b> If waits were flat and only basket size fell, the answer would flip to retail. I looked for that on purpose.</li>
+    </ol>
+  </div>
+  <div class="pic">
+    <h3>The hypothesis tree</h3>
+    <div class="tree">
+      <div class="node root"><b>Retail sales</b><span>+4.3% (2023 → 2024)</span></div>
+      <div class="sub">
+        <div class="node ok"><b>Passengers</b><span class="good">+10.3% · growing</span></div>
+        <div class="node x"><b>Revenue per passenger</b><span class="bad">−5.5% · falling</span></div>
+      </div>
+      <div class="sub">
+        <div class="node x"><b>Share who bought</b><span class="bad">16.05% → 14.18% · the root cause</span></div>
+        <div class="node ok"><b>Average basket</b><span class="good">49.12 → 52.58 · up 7%</span></div>
+      </div>
+    </div>
+    <p class="eq">Red is where to dig: fewer people buying, not smaller purchases.</p>
+    <p class="note">Next question: why are fewer people buying? The data can speak to time (queues, delays). It can't see shop mix or prices, so I said so.</p>
+  </div>
+</section>
+
+<!-- 6 FLIGHTS -->
+<section class="step" data-t="Flights" id="s6">
+  <style>
+  .bars{display:grid;gap:8px}
+  .bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.6em;gap:10px;align-items:center;font-size:15px}
+  .bar .tr{position:relative;height:26px;background:var(--track);border-radius:5px;overflow:hidden}
+  .bar .fl{position:absolute;inset:0 auto 0 0;width:0;background:var(--info);border-radius:5px;transition:width 1.2s cubic-bezier(.2,.7,.2,1)}
+  .bar .fl.r{background:var(--bad)}.bar .fl.g{background:var(--good)}.bar .fl.y{background:var(--sign)}.bar .fl.k{background:var(--soft)}
+  .bar .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+  .tgt{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+  .big{display:flex;flex-wrap:wrap;gap:10px 26px;margin-bottom:16px}
+  .big div{font:700 clamp(36px,4.6vw,54px)/1 "Barlow Condensed","Arial Narrow",Arial,sans-serif;font-variant-numeric:tabular-nums}
+  .big small{display:block;font:500 14px Barlow,Arial,sans-serif;color:var(--soft);margin-top:4px}
+  .split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  @media(max-width:560px){.split{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:7em minmax(0,1fr) 3.4em}}
+  </style>
+  <div class="txt">
+    <div class="kick">Stop 6 · Finding 1 · Flights</div>
+    <h2>On time 79% for two years, and night departures are the weak spot</h2>
+    <p class="lead">A flight counts as <b>on time</b> if it leaves within 15 minutes of schedule, the industry standard.</p>
+    <p>Punctuality is flat: <b>78.8% in 2023, 78.5% in 2024</b>, below the 82% I assumed as a target (the brief gives none; 82% sits between a top-ranked hub like Istanbul at 80.7% and the best large airport at 87%).</p>
+    <p>When a flight is late, it's badly late: <b>40.7 minutes</b> on average. The clearest gap is time of day: night 74.3% against afternoon 83.2%.</p>
+    <p>The <b>airlines sit within about 4 points</b> of each other, so this isn't one bad carrier. And there are no delay-cause codes, so part of it may sit with airlines, air traffic control or weather.</p>
+  </div>
+  <div class="pic">
+    <div class="big"><div class="num">78.7%<small>flights on time</small></div><div class="num">12.3<small>min average delay</small></div><div class="num bad">40.7<small>min when late</small></div></div>
+    <div class="split">
+      <div><h3>By time of day <span style="font:500 13px Barlow,Arial,sans-serif;color:var(--soft)">· line = 82%</span></h3><div class="bars" id="bandBars"></div></div>
+      <div><h3>By airline</h3><div class="bars" id="airBars"></div></div>
+    </div>
+    <p class="note">About 2.7 flights a day across the network, so terminal gaps (SIN T4 70.1% to DEL T1 87.0%) are leads to check, not verdicts.</p>
+  </div>
+</section>
+
+<!-- 7 PASSENGERS -->
+<section class="step" data-t="Passengers" id="s7">
+  <div class="txt">
+    <div class="kick">Stop 7 · Finding 2 · Passengers</div>
+    <h2>Traffic grew 10%, and one in five passengers sits on 30-minute wait days</h2>
+    <p class="lead">Passengers rose from <b class="num">195,247</b> to <b class="num">215,274</b>: <b class="good">+10.3%</b>.</p>
+    <p>The average wait is about <b>16 minutes</b>, but averages hide the pain. <b>22.2% of passengers</b> are on gate-days that average 30 minutes or more.</p>
+    <p>Busy gates don't wait longer than quiet ones (correlation close to zero). So the queues come from <b>how a terminal is run</b> (staffing, process), not from crowd size. That's good news: it's fixable without building anything.</p>
+    <p>The wait is weighted by passengers, so a gate-day with 500 people counts ten times one with 50.</p>
+  </div>
+  <div class="pic">
+    <div class="big"><div class="num good">+10.3%<small>passengers, 2024 vs 2023</small></div><div class="num">16.3<small>min average wait</small></div><div class="num bad">22.2%<small>on 30+ min wait days</small></div></div>
+    <h3>Share of passengers on 30+ minute wait days</h3>
+    <div class="bars" id="waitBars"></div>
+    <p class="note">The file gives gate-day averages, not each person's wait, and doesn't say if it's the security queue or the gate. I read it as queue time; the pilot confirms it.</p>
+  </div>
+</section>
+
+<!-- 8 RETAIL -->
+<section class="step" data-t="Retail" id="s8">
+  <style>
+  .div{display:grid;gap:8px}
+  .drow{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4.4em;gap:10px;align-items:center;font-size:15px}
+  .dtr{position:relative;height:26px}
+  .dtr::before{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;background:var(--line)}
+  .dfl{position:absolute;top:3px;bottom:3px;width:0;border-radius:4px;transition:width 1.2s cubic-bezier(.2,.7,.2,1)}
+  .dfl.p{left:50%;background:var(--good)}.dfl.m{right:50%;background:var(--bad)}
+  .drow .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+  .cols{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;align-items:end;height:150px;margin-top:8px;border-bottom:1px solid var(--line)}
+  .col{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center}
+  .col i{display:block;height:0;background:var(--info);border-radius:4px 4px 0 0;transition:height 1.1s cubic-bezier(.2,.7,.2,1)}
+  .col i.low{background:var(--bad)}
+  .col b{font-size:13px;font-variant-numeric:tabular-nums}
+  .clab{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;text-align:center;font-size:12px;color:var(--soft);margin-top:4px}
+  </style>
+  <div class="txt">
+    <div class="kick">Stop 8 · Finding 3 · Retail</div>
+    <h2>More people, fewer purchases</h2>
+    <p class="lead">Passengers rose 10.3%, but the number of purchases <b class="bad">fell 2.6%</b> (31,336 → 30,523). So sales grew only 4.3% and <b>revenue per passenger fell 5.5%</b> (7.88 → 7.45).</p>
+    <p>People who do buy now spend <b>7% more</b> per purchase. What fell is the <b>share of passengers who buy anything</b>: 16.05% → 14.18%, with a low of 12.5% in 2024 Q2.</p>
+    <p>That's a footfall-to-shop problem, not a pricing problem. And it matches industry research: more free time after security means more spending, and queue time kills it.</p>
+    <div class="say"><small>Worth knowing</small>These are concession sales with no currency. The airport earns a share of them, so read the money as sales, not airport profit.</div>
+  </div>
+  <div class="pic">
+    <h3>2024 vs 2023: what moved</h3>
+    <div class="div" id="divBars"></div>
+    <h3 style="margin-top:20px">Share of passengers who bought, by quarter</h3>
+    <div class="cols" id="qCols"></div>
+    <div class="clab"><span>Q1 23</span><span>Q2 23</span><span>Q3 23</span><span>Q4 23</span><span>Q1 24</span><span>Q2 24</span><span>Q3 24</span><span>Q4 24</span></div>
+  </div>
+</section>
+
+<!-- 9 BAGGAGE -->
+<section class="step" data-t="Baggage" id="s9">
+  <div class="txt">
+    <div class="kick">Stop 9 · Finding 4 · Ground services</div>
+    <h2>Baggage is a separate problem, and DXB is the outlier</h2>
+    <p class="lead"><b>14.6%</b> of baggage operations are more than 15 minutes late. At <b class="bad">DXB it's 20.3%</b>, twice Singapore's 9.8%.</p>
+    <p>Late bags have almost no link to late flights (correlation 0.04). So baggage is a <b>passenger-experience fix for arriving passengers</b>, not a punctuality fix.</p>
+    <p>Gates are evenly loaded: every terminal has exactly 10 gates and no gate is far from its terminal's average. Gate allocation isn't the bottleneck.</p>
+    <p>Turnaround time was asked for, but needs actual on-block and off-block times. The data has only scheduled times, so I showed a clearly labelled proxy instead of a fake number.</p>
+  </div>
+  <div class="pic">
+    <div class="big"><div class="num">14.6%<small>late baggage, network</small></div><div class="num">7.6<small>min average baggage delay</small></div><div class="num bad">2×<small>DXB vs SIN</small></div></div>
+    <h3>Baggage operations more than 15 minutes late</h3>
+    <div class="bars" id="bagBars"></div>
+  </div>
+</section>
+
+<!-- 10 CHAIN -->
+<section class="step" data-t="The story" id="s10">
+  <style>
+  .chain{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;position:relative;padding-top:26px}
+  .chain::before{content:"";position:absolute;left:8%;right:8%;top:10px;height:4px;background:var(--line);border-radius:2px}
+  .tok{position:absolute;top:2px;left:8%;width:20px;height:20px;border-radius:50%;background:var(--sign);box-shadow:0 0 0 4px var(--board)}
+  .on .tok{animation:ride 9s ease-in-out infinite}
+  @keyframes ride{0%{left:8%}90%,100%{left:calc(92% - 20px)}}
+  .stn{background:var(--board);color:var(--boardInk);border-radius:10px;padding:12px;text-align:center}
+  .stn small{display:block;font:600 13px Barlow,Arial,sans-serif;color:#cfd3d7}
+  .stn b{display:block;font:700 clamp(24px,2.6vw,32px) "Barlow Condensed","Arial Narrow",Arial,sans-serif;color:var(--sign);margin:4px 0}
+  .stn span{font-size:13px;color:#cfd3d7}
+  @media(max-width:640px){.chain{grid-template-columns:minmax(0,1fr)}.chain::before,.tok{display:none}}
+  </style>
+  <div class="txt">
+    <div class="kick">Stop 10 · Putting it together</div>
+    <h2>Each file told one part. Together they tell one story.</h2>
+    <p class="lead">Traffic is up, but queues and stuck punctuality eat passengers' free time, fewer of them buy, and each passenger is worth less.</p>
+    <p>The airport's flows connect: the passenger file gives the growth and the queues, the flights file the stuck punctuality, the retail file the falling purchases. Baggage runs in parallel as its own issue.</p>
+    <div class="say"><small>The honest line</small>The direction is clear and fits industry research. Our own wait-to-spend link is weak in this sample (the shortest-wait terminals earn about 9% more per passenger), so I treat it as a signal to test, not proof.</div>
+  </div>
+  <div class="pic">
+    <div class="chain"><div class="tok" aria-hidden="true"></div>
+      <div class="stn"><small>Traffic up</small><b>+10.3%</b><span>passengers</span></div>
+      <div class="stn"><small>Queues stay</small><b>22.2%</b><span>on 30+ min wait days</span></div>
+      <div class="stn"><small>Delays stuck</small><b>78.7%</b><span>on time vs 82%</span></div>
+      <div class="stn"><small>Fewer purchases</small><b>−2.6%</b><span>31,336 → 30,523</span></div>
+      <div class="stn"><small>Revenue per passenger</small><b>−5.5%</b><span>7.88 → 7.45</span></div>
+    </div>
+    <p class="note" style="margin-top:16px">Side issue in parallel: late baggage 14.6% network-wide, DXB 20.3%.</p>
+    <h3 style="margin-top:18px">What each file contributed</h3>
+    <div class="bars" id="contrib" style="font-size:14px"></div>
+  </div>
+</section>
+
+<!-- 11 ANSWER -->
+<section class="step" data-t="The answer" id="s11">
+  <style>
+  .gantt{display:grid;gap:10px}
+  .gl{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+  .gl b{font:700 18px "Barlow Condensed","Arial Narrow",Arial,sans-serif}
+  .gl span{font-size:14px;color:var(--soft)}
+  .gt{position:relative;height:30px;background:var(--track);border-radius:6px}
+  .gb{position:absolute;top:0;bottom:0;border-radius:6px;background:var(--sign);color:var(--signInk);font:600 13px Barlow,Arial,sans-serif;display:flex;align-items:center;padding:0 8px;white-space:nowrap;overflow:hidden;clip-path:inset(0 100% 0 0);transition:clip-path 1.2s ease}
+  .on .gb{clip-path:inset(0 0 0 0)}
+  .gb.alt{background:var(--board);color:var(--sign)}
+  .gscale{display:flex;justify-content:space-between;font-size:12px;color:var(--soft)}
+  .verdict{display:inline-block;background:var(--sign);color:var(--signInk);font:700 clamp(28px,3.6vw,40px) "Barlow Condensed","Arial Narrow",Arial,sans-serif;padding:6px 14px;border-radius:8px;margin-bottom:12px}
+  </style>
+  <div class="txt">
+    <div class="kick">Stop 11 · The recommendation</div>
+    <div class="verdict">Efficiency first</div>
+    <h2>Give passengers their time back, then turn that time into sales</h2>
+    <p class="lead">Efficiency is cheap, measurable and the most likely way to win buyers back. Retail comes right after, aimed at the time we free up.</p>
+    <p>The first moves are <b>re-rosters and process reviews, not capital spend</b>. I don't have staff cost data, so I don't put a number on the cost; the pilot gives both cost and return before any roll-out.</p>
+    <div class="say"><small>The ask</small>Approve an 8-week pilot in one terminal against a matched terminal. Judge it on revenue per passenger and the share of 30+ minute waits.</div>
+  </div>
+  <div class="pic">
+    <h3>The 90-day plan</h3>
+    <div class="gantt">
+      <div class="gl"><b>Cut the long waits</b><span>Re-roster Security and Ground Ops to peak hours at DXB T4 and LHR T3. Target: 30+ min wait share from 22% to under 15%.</span><div class="gt"><div class="gb" style="left:0;width:33.3%">Days 1–30</div></div></div>
+      <div class="gl"><b>Fix the night departures</b><span>Turnaround review with airlines and ground handlers; start recording delay causes. Target: on time up to 82%.</span><div class="gt"><div class="gb" style="left:0;width:66.6%">Days 1–60</div></div></div>
+      <div class="gl"><b>Convert the time</b><span>Pop-up shops at busy gates, offers to passengers on delayed flights. Target: share who bought back to 15%+.</span><div class="gt"><div class="gb" style="left:33.3%;width:66.7%">Days 30–90</div></div></div>
+      <div class="gl"><b>DXB baggage review</b><span>20.3% late, twice Singapore. Target: down towards the 14.6% network rate.</span><div class="gt"><div class="gb alt" style="left:0;width:100%">In parallel</div></div></div>
+      <div class="gscale"><span>Day 0</span><span>30</span><span>60</span><span>90</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 WHAT-IF -->
+<section class="step" data-t="What-If" id="s12">
+  <style>
+  .wf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+  .sl{margin-bottom:14px}
+  .sl label{display:flex;justify-content:space-between;font-weight:600;font-size:15px;margin-bottom:4px}
+  .sl output{font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;height:44px;background:transparent;accent-color:var(--ink)}
+  .pre{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+  .pre button{font:600 14px Barlow,Arial,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 12px;min-height:40px;cursor:pointer}
+  .pre button.on{background:var(--ink);color:var(--bg)}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:12px}
+  .seg button{font:600 14px Barlow,Arial,sans-serif;border:0;background:var(--bg);color:var(--ink);padding:8px 14px;min-height:40px;cursor:pointer}
+  .seg button.on{background:var(--ink);color:var(--bg)}
+  .res{background:var(--board);color:var(--boardInk);border-radius:12px;padding:16px}
+  .res .up{font:700 clamp(40px,5vw,60px)/1 "Barlow Condensed","Arial Narrow",Arial,sans-serif;color:var(--sign);font-variant-numeric:tabular-nums}
+  .res small{display:block;color:#cfd3d7;font-size:14px;margin:4px 0 12px}
+  .rrow{display:grid;grid-template-columns:6.5em minmax(0,1fr) 6em;gap:8px;align-items:center;font-size:14px;margin-bottom:8px}
+  .rrow .tr{height:22px;background:#2c3237;border-radius:4px;overflow:hidden}
+  .rrow .tr i{display:block;height:100%;background:#8fb6e6;transition:width .4s}
+  .rrow .tr i.s{background:var(--sign)}
+  .rrow b{text-align:right;font-variant-numeric:tabular-nums}
+  .kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px;font-size:14px;color:#cfd3d7}
+  .kv b{display:block;color:#fff;font:700 22px "Barlow Condensed","Arial Narrow",Arial,sans-serif}
+  .formula{font-size:13px;color:var(--soft);margin-top:10px}
+  @media(max-width:700px){.wf{grid-template-columns:minmax(0,1fr)}}
+  </style>
+  <div class="txt">
+    <div class="kick">Stop 12 · Sizing the decision · try it</div>
+    <h2>Winning back buyers is worth more than adding traffic</h2>
+    <p class="lead">This is the dashboard's What-If tab, rebuilt here so you can play with it. Move the sliders or tap a scenario.</p>
+    <p>On the 2024 base: <b>+10% traffic adds about 160K</b> in sales. But if the share who buy slips by one point at the same time, it adds <b>only about 36K</b>. Winning back <b>two points</b> of buyers, with no extra traffic, adds <b>about 226K</b>.</p>
+    <p>Each point of buyers is worth about <b>113K</b> a year. That's why the fix starts with passengers' time.</p>
+    <p class="note">The tour pauses while you use the sliders. Press play to carry on.</p>
+  </div>
+  <div class="pic">
+    <div class="seg" role="group" aria-label="Base year"><button id="b24" class="on">2024 base</button><button id="bAll">Both years</button></div>
+    <div class="pre" id="presets"></div>
+    <div class="wf">
+      <div>
+        <div class="sl"><label for="g">Passenger growth <output id="gO">0%</output></label><input type="range" id="g" min="-20" max="30" step="1" value="0"></div>
+        <div class="sl"><label for="c">Change in share who bought <output id="cO">0 pts</output></label><input type="range" id="c" min="-3" max="3" step="0.5" value="0"></div>
+        <p class="formula">Scenario sales = sales × (1 + growth) × (share + change) ÷ share. Defaults reproduce the actual numbers exactly.</p>
+      </div>
+      <div class="res" aria-live="polite">
+        <div class="up" id="upl">0</div><small>extra retail sales vs actual</small>
+        <div class="rrow"><span>Actual</span><div class="tr"><i id="aBar"></i></div><b id="aV"></b></div>
+        <div class="rrow"><span>Scenario</span><div class="tr"><i class="s" id="sBar"></i></div><b id="sV"></b></div>
+        <div class="kv"><div><b id="pV"></b>passengers</div><div><b id="cV"></b>share who bought</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 DASHBOARD -->
+<section class="step" data-t="Dashboard" id="s13">
+  <style>
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .tabs button{font:600 14px Barlow,Arial,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:8px 10px;min-height:40px;cursor:pointer}
+  .tabs button.on{background:var(--sign);border-color:var(--sign);color:var(--signInk)}
+  .shot{background:#fff;border-radius:10px;border:1px solid var(--line);overflow:hidden;aspect-ratio:1522/880}
+  .shot img{display:block;width:100%;height:100%;object-fit:contain;animation:rise .5s ease both}
+  .cap{margin-top:10px;font-size:15px}
+  .cap b{display:block;font:700 20px "Barlow Condensed","Arial Narrow",Arial,sans-serif}
+  .tech{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  </style>
+  <div class="txt">
+    <div class="kick">Stop 13 · What I built</div>
+    <h2>An 8-tab Power BI report that reads like the board's problem</h2>
+    <p class="lead">First the rules, then the headline, then each complaint in the order the brief gives them, then the bottlenecks, then a page to size the decision, and the raw flights as proof.</p>
+    <p>Under the hood: a <b>snowflake model</b> (Gate → Terminal → Airport) with a flight–gate <b>bridge table</b>, <b>41 DAX measures</b>, a rolling 30-day trend, airline ranking with <b>RANKX</b>, four <b>What-If</b> sliders, a <b>bullet chart</b>, <b>drill-through</b> to flight detail, <b>row-level security</b> by department (6 roles) and a colour-blind-safe palette with alt text on every visual.</p>
+    <p>Every number was re-computed outside Power BI and matched to the report.</p>
+    <div class="tech"><span class="chip">Power Query</span><span class="chip">Snowflake schema</span><span class="chip">DAX · 41 measures</span><span class="chip">RANKX</span><span class="chip">What-If</span><span class="chip">Drill-through</span><span class="chip">RLS · 6 roles</span><span class="chip">Accessibility</span></div>
+  </div>
+  <div class="pic">
+    <div class="tabs" id="tabs" role="tablist" aria-label="Report tabs"></div>
+    <div class="shot"><img id="shot" alt="" src="img/tab1.webp"></div>
+    <div class="cap" id="cap"></div>
+  </div>
+</section>
+
+<!-- 14 LIMITS -->
+<section class="step" data-t="Honesty" id="s14">
+  <style>
+  .fa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .fa div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px}
+  .fa h4{margin:0 0 8px;font:700 20px "Barlow Condensed","Arial Narrow",Arial,sans-serif}
+  .fa ul{margin:0;padding-left:18px;font-size:15px;color:var(--soft)}
+  .fa li{margin-bottom:6px}
+  .qa{margin-top:12px;display:grid;gap:8px}
+  .qa details{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+  .qa summary{font-weight:700;cursor:pointer}
+  .qa p{margin:8px 0 0;color:var(--soft);font-size:15px}
+  @media(max-width:560px){.fa{grid-template-columns:minmax(0,1fr)}}
+  </style>
+  <div class="txt">
+    <div class="kick">Stop 14 · Facts vs readings</div>
+    <h2>Every number is a fact. What can be debated is how to read it.</h2>
+    <p class="lead">I separate the two out loud: "the data shows X" (a fact, re-checked 30 out of 30) and "I read it as Y, and the pilot tests it" (open to discussion).</p>
+    <p>This is a case sample: about 2.7 flights a day across five big hubs, no currency, no actual times, no gate capacity, and staff not linked to anything. The direction of the story is solid. The exact sizes would need real data.</p>
+    <p><b>With one more week</b> I'd ask for actual departure and arrival times, gate capacity, staff rosters by gate and hour, delay-cause codes and shop-level sales.</p>
+  </div>
+  <div class="pic">
+    <div class="fa">
+      <div><h4 class="good">Strong readings</h4><ul><li>More people, fewer purchases</li><li>22% of passengers on 30+ minute wait days</li><li>Night departures are the weakest</li><li>DXB baggage is the outlier</li></ul></div>
+      <div><h4 class="bad">Directional only</h4><ul><li>The +9% wait-to-spend gap between terminals</li><li>Individual terminal pockets (~100 flights each)</li><li>Day-of-week and month swings</li><li>Anything about staff, which links to nothing</li></ul></div>
+    </div>
+    <div class="qa">
+      <details><summary>Why 15 minutes for "on time"?</summary><p>It's the industry standard (Cirium and others). The brief didn't define it, so I stated it and made it a slider. Because delays jump from 15 straight to 30, any cut-off up to 25 gives the same 78.7%; at 30 it jumps to 89.5%.</p></details>
+      <details><summary>Aren't delays the airlines' fault?</summary><p>Partly, maybe. Airlines sit within about 4 points of each other, so it isn't one bad carrier. The night pattern points at shared resources like ground handling and staffing. Delay-cause codes are step one of the plan.</p></details>
+      <details><summary>Could the passenger mix explain fewer buyers?</summary><p>Possibly: more transfer or budget passengers buy less. The data has no passenger type, so I can't rule it out. That's another reason to test with a matched control.</p></details>
+      <details><summary>The brief says one airport, the data has five?</summary><p>I treat the five hubs as one portfolio: totals for the board, and each hub as a benchmark for the others, e.g. DXB baggage against Singapore.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- 15 CLOSE -->
+<section class="step" data-t="Boarding" id="s15">
+  <style>
+  .pass{background:var(--sign);color:var(--signInk);border-radius:14px;padding:22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;position:relative}
+  .pass::after{content:"";position:absolute;right:150px;top:14px;bottom:14px;border-left:3px dashed color-mix(in srgb,var(--signInk) 40%,transparent)}
+  .pass h3{font-size:clamp(26px,3vw,34px);margin-bottom:10px}
+  .pass dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin:0}
+  .pass dt{font-size:13px;opacity:.75}.pass dd{margin:0;font-weight:700}
+  .stub{width:120px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;font:700 22px "Barlow Condensed","Arial Narrow",Arial,sans-serif}
+  .stub svg{width:100%;height:60px}
+  .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .links a{font:600 15px Barlow,Arial,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;text-decoration:none}
+  .links a:hover{border-color:var(--ink)}
+  @media(max-width:560px){.pass{grid-template-columns:minmax(0,1fr)}.pass::after{display:none}.stub{width:auto;flex-direction:row;align-items:center}.stub svg{width:140px}}
+  </style>
+  <div class="txt">
+    <div class="kick">Stop 15 · Summary</div>
+    <h2>The airport is busier but earning less per passenger. Fix the time first.</h2>
+    <p class="lead">Queues and delays eat passengers' free time, so fewer of them buy. Give that time back, test that buyers return, then turn the time into sales.</p>
+    <p><b>Delivered:</b> the 8-tab Power BI report (AirportOperations_Final.pbix) and a 12-slide board deck with the recommendation, the evidence and the 90-day plan.</p>
+    <div class="links">
+      <a href="https://agdecodes.github.io" target="_blank" rel="noopener">Portfolio · agdecodes.github.io</a>
+      <a href="https://linkedin.com/in/abhinav-goyal-7814105a" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://github.com/agdecodes" target="_blank" rel="noopener">GitHub · agdecodes</a>
+    </div>
+    <p class="note">Email: avi290994@gmail.com</p>
+  </div>
+  <div class="pic" style="background:transparent;padding:0">
+    <div class="pass">
+      <div>
+        <h3>Boarding pass · Efficiency first</h3>
+        <dl>
+          <dt>From</dt><dd>8 raw files</dd>
+          <dt>To</dt><dd>A board decision</dd>
+          <dt>Root cause</dt><dd>Share who bought 16.1% → 14.2%</dd>
+          <dt>First move</dt><dd>Cut 30+ min waits, 22% → &lt;15%</dd>
+          <dt>Proof</dt><dd>8-week matched pilot</dd>
+          <dt>Prize</dt><dd>≈113K sales per point of buyers</dd>
+        </dl>
+      </div>
+      <div class="stub"><span>GATE 90</span><svg viewBox="0 0 120 60" aria-hidden="true" id="barcode"></svg><span>AG</span></div>
+    </div>
+    <p class="note" style="padding:0 4px">Data: case sample files supplied with the brief; benchmarks from Cirium, SITA and ACI World. Built by Abhinav Goyal.</p>
+  </div>
+</section>
+
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const steps=[...document.querySelectorAll('.step')];
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const fk=n=>{const a=Math.abs(n),s=n<0?'−':'+';return a>=1e6?s+(a/1e6).toFixed(2)+'M':a>=1e3?s+Math.round(a/1e3)+'K':s+Math.round(a)};
+
+/* board */
+const rows=[['Flights on time','78.7%','Below 82%','r'],['Passengers 2024 vs 2023','+10.3%','Growing','g'],['Purchases 2024 vs 2023','−2.6%','Falling','r'],['Revenue per passenger','−5.5%','Falling','r'],['On 30+ min wait days','22.2%','Delayed','r'],['Late baggage at DXB','20.3%','Check','y']];
+$('#boardRows').innerHTML=rows.map((r,i)=>`<div class="brow" role="row"><span class="flap" data-f="${r[0].toUpperCase()}" role="cell"></span><span class="flap v" data-f="${r[1]}" role="cell"></span><span class="tag ${r[3]}" role="cell">${r[2]}</span></div>`).join('');
+const CH='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+function flip(){
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  document.querySelectorAll('.flap').forEach((el,k)=>{
+    const t=el.dataset.f;if(reduce){el.textContent=t;return}
+    let f=0;const max=14+k%6;clearInterval(el._t);
+    el._t=setInterval(()=>{f++;el.textContent=[...t].map((c,i)=>c===' '||f>max-(t.length-i)*0.3?c:CH[Math.floor(Math.random()*CH.length)]).join('');if(f>=max+2){el.textContent=t;clearInterval(el._t)}},55);
+  });
+}
+
+/* asks */
+const asks=[['On-time %, average delay','Tab 1 cards, rolling 30-day line; Tab 2','d','Done'],['Gate utilization','Index + bullet chart; % with an assumed capacity','a','Adapted'],['Passenger volume and wait','Tab 3','d','Done'],['Retail revenue per passenger','Tab 1 card; Tab 4 drivers','d','Done'],['Ground bottlenecks (baggage)','Tab 5','d','Done'],['Efficiency or retail?','Deck, What-If tab, 90-day plan','d','Done'],['Snowflake model, hierarchy, bridge','Gate → Terminal → Airport; BridgeFlightGate','d','Done'],['DAX: rolling 30-day, RANKX, What-If','41 measures, 4 sliders','d','Done'],['Turnaround time','Needs actual times; labelled proxy shown','n','Not measurable'],['Bullet chart, drill-through','Tab 5; Flight Detail page','d','Done'],['Security by department, accessibility','6 roles; palette and alt text','d','Done'],['Paginated report','Needs Report Builder; design described','n','Not built'],['Board presentation','12-slide deck, PPTX + PDF','d','Done']];
+$('#asks').innerHTML=asks.map(a=>`<div class="ask"><span><b>${a[0]}</b>${a[1]}</span><span class="st ${a[2]}">${a[3]}</span></div>`).join('');
+
+/* files */
+const files=[
+ ['dim','DimAirline','5 rows','One row = one airline','Delta, Emirates, British Airways, Singapore Airlines and Air India. On-time ranges only from 77.2% to 81.6% across them, so the airline is not the main cause of delay.'],
+ ['dim','DimAirport','200 rows','One row = one gate, not one airport','5 airports × 4 terminals × 10 gates, perfectly even. Because every terminal is the same size, differences between terminals are about how they’re run.'],
+ ['dim','DimDate','731 rows','One row = one calendar day','1 Jan 2023 to 31 Dec 2024 with no gaps. Drives every trend, the rolling 30-day line and year-on-year. Only 6 of 24 months reach the assumed 82% on-time target.'],
+ ['dim','DimStaff','100 rows','One row = one staff member','Five departments and three shifts, but no event table points to it. It can’t explain delays; its departments define the security roles.'],
+ ['fact','FactFlights','2,000 rows','One row = one departing flight','78.7% on time, flat across both years. Late flights average 40.7 minutes. Night departures are the weakest at 74.3%. 200 flights have no delay recorded.'],
+ ['fact','FactBaggageOps','1,000 rows','One row = one baggage operation','14.6% are more than 15 minutes late, DXB worst at 20.3%. Almost unrelated to flight delay, so it’s a separate ground-handling problem.'],
+ ['fact','FactPassengerFlow','1,500 rows','One row = one gate on one day','Passengers +10.3%. 22.2% of them sit on gate-days averaging 30+ minutes. Busy gates don’t wait longer, so queues come from how terminals are run.'],
+ ['fact','FactRetailSales','1,200 rows','One row = retail at one gate area on one day','Sales +4.3% while passengers +10.3%. Purchases fell 2.6%. Basket up 7%, but the share who bought fell from 16.05% to 14.18%.']];
+const fc=f=>`<button class="file ${f[0]}" data-i="${files.indexOf(f)}"><small>${f[0]==='dim'?'Dimension':'Fact'}</small><b>${f[1]}</b><span>${f[2]}</span></button>`;
+$('#dims').innerHTML=files.filter(f=>f[0]==='dim').map(fc).join('');
+$('#facts').innerHTML=files.filter(f=>f[0]==='fact').map(fc).join('');
+let fileI=0;
+function showFile(i){fileI=i;const f=files[i];document.querySelectorAll('.file').forEach(b=>b.classList.toggle('sel',+b.dataset.i===i));$('#fdet').innerHTML=`<h4>${f[1]} · ${f[2]}</h4><div class="g">${f[3]}</div><p>${f[4]}</p>`}
+document.querySelectorAll('.file').forEach(b=>b.addEventListener('click',()=>{showFile(+b.dataset.i);userPause()}));
+showFile(0);
+
+/* bars */
+const bar=(l,v,max,cls,unit,tgt)=>`<div class="bar"><span>${l}</span><div class="tr"><div class="fl ${cls}" data-w="${v/max*100}"></div>${tgt?`<div class="tgt" style="left:${tgt/max*100}%"></div>`:''}</div><span class="v">${(+v).toFixed(1)}${unit}</span></div>`;
+$('#bandBars').innerHTML=[['Night 00–06',74.3,'r'],['Morning 06–12',79.2,''],['Afternoon 12–18',83.2,'g'],['Evening 18–24',77.7,'']].map(b=>bar(b[0],b[1],100,b[2],'%',82)).join('');
+$('#airBars').innerHTML=[['British Airways',81.6],['Delta',79.4],['Air India',78.0],['Emirates',77.3],['Singapore Airl.',77.2]].map(b=>bar(b[0],b[1],100,'k','%')).join('');
+$('#waitBars').innerHTML=[['DXB T4',38.3,'r'],['LHR T3',32.6,'r'],['SIN T1',26.0,''],['Network',22.2,'y'],['LHR T1',12.6,'g'],['DXB T2',12.2,'g'],['LHR T4',8.7,'g']].map(b=>bar(b[0],b[1],40,b[2],'%')).join('');
+$('#bagBars').innerHTML=[['DXB',20.3,'r'],['JFK',15.9,''],['DEL',15.0,''],['Network',14.6,'y'],['LHR',11.8,''],['SIN',9.8,'g']].map(b=>bar(b[0],b[1],25,b[2],'%')).join('');
+const dv=[['Passengers',10.3],['Purchases',-2.6],['Retail sales',4.3],['Average basket',7.0],['Share who bought',-11.7],['Revenue / passenger',-5.5]];
+$('#divBars').innerHTML=dv.map(d=>`<div class="drow"><span>${d[0]}</span><div class="dtr"><div class="dfl ${d[1]>=0?'p':'m'}" data-w="${Math.abs(d[1])/12*50}"></div></div><span class="v ${d[1]>=0?'good':'bad'}">${d[1]>0?'+':'−'}${Math.abs(d[1]).toFixed(1)}%</span></div>`).join('');
+const q=[16.3,16.9,14.6,16.5,15.1,12.5,14.5,14.7];
+$('#qCols').innerHTML=q.map(v=>`<div class="col"><b>${v}</b><i class="${v<14?'low':''}" data-h="${v/18*100}"></i></div>`).join('');
+$('#contrib').innerHTML=[['Passenger flow','growth and the queues'],['Retail sales','fewer purchases'],['Flights','stuck punctuality, weak nights'],['Baggage','a separate DXB issue'],['Gates, airlines, dates','fair comparisons; carriers are not the cause'],['Staff','security roles only']].map(c=>`<div class="bar" style="grid-template-columns:10em minmax(0,1fr)"><b>${c[0]}</b><span style="color:var(--soft)">${c[1]}</span></div>`).join('');
+function grow(sec){
+  sec.querySelectorAll('[data-w]').forEach(e=>{e.style.width='0';requestAnimationFrame(()=>requestAnimationFrame(()=>e.style.width=e.dataset.w+'%'))});
+  sec.querySelectorAll('[data-h]').forEach(e=>{e.style.height='0';requestAnimationFrame(()=>requestAnimationFrame(()=>e.style.height=e.dataset.h+'%'))});
+}
+
+/* what-if */
+const base={y24:{s:1604794,p:215274,c:30523/215274*100},all:{s:3143899,p:410521,c:61859/410521*100}};
+let bk='y24';
+const presets=[['Actual',0,0],['Traffic +10%',10,0],['+10%, buyers −1 pt',10,-1],['Buyers +2 pts',0,2],['Peak crush',20,-2],['Downturn',-10,-1]];
+$('#presets').innerHTML=presets.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');
+function calc(){
+  const g=+$('#g').value,c=+$('#c').value,b=base[bk];
+  const nc=Math.max(b.c+c,0),ss=b.s*(1+g/100)*nc/b.c,up=ss-b.s;
+  $('#gO').textContent=(g>0?'+':'')+g+'%';$('#cO').textContent=(c>0?'+':'')+c+' pts';
+  $('#upl').textContent=Math.abs(up)<1?'0':fk(up);$('#upl').style.color=up<0?'#ff7a5c':'';
+  const mx=Math.max(b.s,ss)*1.05;
+  $('#aBar').style.width=b.s/mx*100+'%';$('#sBar').style.width=ss/mx*100+'%';
+  $('#aV').textContent=fmt(b.s);$('#sV').textContent=fmt(ss);
+  $('#pV').textContent=fmt(b.p*(1+g/100));$('#cV').textContent=nc.toFixed(1)+'%';
+  document.querySelectorAll('#presets button').forEach((x,i)=>x.classList.toggle('on',presets[i][1]===g&&presets[i][2]===c));
+}
+['g','c'].forEach(id=>$('#'+id).addEventListener('input',()=>{calc();userPause()}));
+document.querySelectorAll('#presets button').forEach(x=>x.addEventListener('click',()=>{const p=presets[+x.dataset.i];$('#g').value=p[1];$('#c').value=p[2];calc();userPause()}));
+$('#b24').addEventListener('click',()=>{bk='y24';$('#b24').classList.add('on');$('#bAll').classList.remove('on');calc();userPause()});
+$('#bAll').addEventListener('click',()=>{bk='all';$('#bAll').classList.add('on');$('#b24').classList.remove('on');calc();userPause()});
+calc();
+let demoT=null;
+function demo(){clearInterval(demoT);let k=1;const run=()=>{if(!playing||cur!==12)return;const p=presets[k%presets.length];$('#g').value=p[1];$('#c').value=p[2];calc();k++};demoT=setInterval(run,4200);setTimeout(run,1500)}
+
+/* dashboard tabs */
+const tabs=[['Definitions','The rulebook: 19 rows defining on-time, blanks, revenue per passenger, the assumed 82% target and the sample-size caveat.'],['1 · Executive Overview','Six headline cards, the rolling 30-day on-time line against 82%, and revenue per passenger by quarter.'],['2 · Flight Operations','On-time by terminal and time of day, delay status, and the airline ranking built with RANKX.'],['3 · Passenger Flow','Monthly passengers vs wait, long waits by terminal, and a gate scatter showing busy gates don\'t wait longer.'],['4 · Retail','Revenue per passenger split into share who bought × average basket, by quarter and by terminal.'],['5 · Ground & Gates','Late baggage by airport with drill-down to gates, the gate bullet chart, and the labelled turnaround proxy.'],['6 · What-If','Four sliders: passenger growth, conversion change, assumed gate capacity and the on-time threshold.'],['Flight Detail','Drill-through page: right-click an airline or gate anywhere to see its individual flights.']];
+$('#tabs').innerHTML=tabs.map((t,i)=>`<button role="tab" data-i="${i}">${t[0]}</button>`).join('');
+let tabI=0,tabT=null;
+function showTab(i){tabI=i;const im=$('#shot');im.src=`img/tab${i+1}.webp`;im.alt=`Power BI report, ${tabs[i][0]} tab`;im.style.animation='none';void im.offsetWidth;im.style.animation='';document.querySelectorAll('#tabs button').forEach((b,k)=>{b.classList.toggle('on',k===i);b.setAttribute('aria-selected',k===i)});$('#cap').innerHTML=`<b>${tabs[i][0]}</b>${tabs[i][1]}`}
+document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>{showTab(+b.dataset.i);userPause()}));
+showTab(0);
+
+/* barcode */
+let sd=7,bc='';for(let x=2;x<118;){sd=sd*16807%2147483647;const w=1+sd%3;bc+=`<rect x="${x}" y="2" width="${w}" height="56" fill="#15181b"/>`;x+=w+1+sd%2}
+$('#barcode').innerHTML=bc;
+
+/* player */
+const route=$('#route');
+route.innerHTML=steps.map((s,i)=>`<button class="stop" data-i="${i}"><i>${i}</i>${s.dataset.t}<b><em></em></b></button>`).join('');
+const stops=[...route.children];
+let cur=0,playing=true,t0=0,dur=0,elapsed=0,raf=0,cycleT=null;
+const extra={3:16000,12:14000,13:18000};
+function durOf(i){const w=steps[i].querySelector('.txt').innerText.split(/\s+/).length;return Math.min(Math.max(w/3.2*1000+6000,13000),42000)+(extra[i]||0)}
+function setStatus(){$('#status').textContent=document.body.classList.contains('all')?'Reading all stops':playing?`Stop ${cur} of ${steps.length-1} · playing`:`Stop ${cur} of ${steps.length-1} · paused`;$('#play').innerHTML=playing?'❚❚ Pause':'▶ Play';$('#play').setAttribute('aria-label',playing?'Pause tour':'Play tour')}
+function cycles(i){
+  clearInterval(cycleT);clearInterval(demoT);
+  if(i===3){cycleT=setInterval(()=>{if(playing)showFile((fileI+1)%files.length)},Math.max(dur/9,2500));showFile(0)}
+  if(i===13){cycleT=setInterval(()=>{if(playing)showTab((tabI+1)%tabs.length)},Math.max(dur/9,3500));showTab(0)}
+  if(i===12)demo();
+}
+function go(i,keep){
+  cur=(i+steps.length)%steps.length;
+  steps.forEach((s,k)=>s.classList.toggle('on',k===cur));
+  stops.forEach((s,k)=>{s.classList.toggle('on',k===cur);s.classList.toggle('done',k<cur);s.querySelector('em').style.width=k<cur?'100%':'0'});
+  stops[cur].scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});
+  dur=durOf(cur)*+$('#speed').value;elapsed=0;t0=performance.now();
+  grow(steps[cur]);if(cur===0)flip();cycles(cur);
+  if(!keep)window.scrollTo({top:0,behavior:'smooth'});
+  setStatus();
+}
+function tick(now){
+  if(playing&&!document.hidden&&!document.body.classList.contains('all')){
+    elapsed+=now-t0;
+    const p=Math.min(elapsed/dur,1);stops[cur].querySelector('em').style.width=p*100+'%';
+    if(p>=1){if(cur<steps.length-1)go(cur+1);else{playing=false;setStatus()}}
+  }
+  t0=now;raf=requestAnimationFrame(tick);
+}
+function userPause(){if(playing&&!document.body.classList.contains('all')){playing=false;setStatus()}}
+$('#play').addEventListener('click',()=>{if(!playing&&cur===steps.length-1&&elapsed>=dur)go(0);playing=!playing;setStatus()});
+$('#next').addEventListener('click',()=>go(cur+1));
+$('#prev').addEventListener('click',()=>go(cur-1));
+$('#speed').addEventListener('change',()=>{const p=elapsed/dur;dur=durOf(cur)*+$('#speed').value;elapsed=p*dur});
+stops.forEach(s=>s.addEventListener('click',()=>{if(document.body.classList.contains('all')){steps[+s.dataset.i].scrollIntoView({behavior:'smooth'});return}go(+s.dataset.i)}));
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;if(e.key==='ArrowRight')go(cur+1);else if(e.key==='ArrowLeft')go(cur-1);else if(e.key===' '&&e.target===document.body){e.preventDefault();$('#play').click()}});
+document.querySelectorAll('.qa details').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)userPause()}));
+$('#mode').addEventListener('click',()=>{
+  const all=document.body.classList.toggle('all');
+  $('#mode').textContent=all?'Guided tour':'Read as one page';
+  ['#prev','#play','#next','#speed'].forEach(s=>$(s).style.display=all?'none':'');
+  if(all){playing=false;clearInterval(cycleT);clearInterval(demoT);steps.forEach(s=>{s.classList.add('on');grow(s)});flip();stops.forEach(s=>{s.classList.remove('on','done');s.querySelector('em').style.width='0'})}
+  else{playing=true;go(cur)}
+  setStatus();
+});
+try{if(location.hash&&/^#s\d+$/.test(location.hash))cur=+location.hash.slice(2)}catch(e){}
+go(cur,true);raf=requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
