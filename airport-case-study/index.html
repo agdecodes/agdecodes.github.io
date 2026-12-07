@@ -12,7 +12,7 @@
    PICTURE a split-flap board of the headline numbers, then one live chart or diagram per stop
    COLOUR white ground, signage yellow #ffcd00 fields, graphite #1e2226 boards, coral for trouble, green for good
    TYPE Barlow Condensed for board and titles, Barlow for text
-   LAYOUT top bar with route of 16 stops and player controls; one stop on stage at a time, text left picture right, stacked on phones */
+   LAYOUT top bar with route of 15 stops and player controls; one stop on stage at a time, text left picture right, stacked on phones */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#15181b,#eef0f2);--soft:light-dark(#5b636b,#a8b0b8);--line:light-dark(#e3e6e9,#2b3036);--panel:light-dark(#f3f4f5,#1b1e22);--sign:#ffcd00;--signInk:#15181b;--board:#1e2226;--boardInk:#f4f1e6;--bad:light-dark(#d1462b,#ff7a5c);--good:light-dark(#18804f,#4cc98a);--info:light-dark(#1f5fa6,#78acef);--track:light-dark(#eceef0,#262a2f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -184,7 +184,7 @@ body.all .step:first-child{border-top:0}
   .files{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
   .file{border:2px solid var(--line);background:var(--bg);border-radius:10px;padding:10px;cursor:pointer;text-align:left;font:inherit;color:inherit;transition:border-color .3s,transform .3s}
   .file small{display:block;font-size:12px;font-weight:600;color:var(--soft)}
-  .file b{display:block;font:700 17px "Barlow Condensed","Arial Narrow",Arial,sans-serif;overflow-wrap:anywhere}
+  .file b{display:block;font:700 17px "Barlow Condensed","Arial Narrow",Arial,sans-serif;overflow-wrap:break-word}
   .file span{font-size:13px;color:var(--soft)}
   .file.dim{border-top:5px solid var(--info)}.file.fact{border-top:5px solid var(--sign)}
   .file.sel{border-color:var(--ink);transform:translateY(-3px)}
@@ -202,6 +202,7 @@ body.all .step:first-child{border-top:0}
     <p class="lead">Before any chart, the first job is to know what one row of each file means: its <b>grain</b>.</p>
     <p><b>Dimensions</b> (blue) describe who, where and when: airlines, gates, days and staff. <b>Facts</b> (yellow) record what happened: flights, baggage handling, passenger counts and retail sales.</p>
     <p>They connect on three keys: <b>DateKey</b> to the calendar, <b>GateID</b> to the gate list and <b>FlightID</b> from baggage to flights. The staff file links to nothing, so it can't explain delays; it is used only for security roles.</p>
+    <div class="say"><small>Checked before trusting any number</small><b>A blank is not a zero.</b> 200 flights have no delay recorded. Counting them as "on time" would flatter punctuality, so they're left out of averages. And baggage rows carry their own date, which almost never matches the flight's date, so baggage is dated through its flight.</div>
     <p>The tour steps through each file. Tap any file to read it yourself.</p>
   </div>
   <div class="pic">
@@ -209,34 +210,6 @@ body.all .step:first-child{border-top:0}
     <div class="joins"><span><b>DateKey</b> → every fact</span><span><b>GateID</b> → flights, passengers, retail</span><span><b>AirlineID</b> → flights</span><span><b>FlightID</b> → baggage</span></div>
     <div class="files" id="facts"></div>
     <div class="fdet" id="fdet" aria-live="polite"></div>
-  </div>
-</section>
-
-<!-- 4 TRAPS -->
-<section class="step" data-t="Four traps" id="s4">
-  <style>
-  .traps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .trap{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px}
-  .trap h4{margin:0 0 6px;font:700 20px "Barlow Condensed","Arial Narrow",Arial,sans-serif}
-  .trap p{margin:0;font-size:15px;color:var(--soft)}
-  .trap .fix{display:block;margin-top:8px;font-size:14px;color:var(--good);font-weight:600}
-  .trap .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:6px;background:var(--bad);color:#fff;font:700 16px "Barlow Condensed","Arial Narrow",Arial,sans-serif;margin-bottom:8px}
-  @media(max-width:560px){.traps{grid-template-columns:minmax(0,1fr)}}
-  </style>
-  <div class="txt">
-    <div class="kick">Stop 4 · Cleaning the data</div>
-    <h2>Four traps that would have quietly broken the numbers</h2>
-    <p class="lead">A naive load gives wrong answers that still look reasonable. These four had to be caught first.</p>
-    <p>The most important rule: <b>a blank is not a zero</b>. 200 flights have no recorded delay. Counting them as "0 minutes late" would make punctuality look better than it is.</p>
-    <p>Every fix was done in Power Query, so the report refreshes cleanly each time the files are reloaded.</p>
-  </div>
-  <div class="pic">
-    <div class="traps">
-      <div class="trap"><span class="n">1</span><h4>Fake Excel files</h4><p>All 8 files end in .xls but are plain CSV text, so the Excel connector fails.</p><span class="fix">Loaded with the Text/CSV connector</span></div>
-      <div class="trap"><span class="n">2</span><h4>Whole rows in quotes</h4><p>Three files wrap each line in quotes, e.g. "1,JFK,T1,G01", so everything lands in one column.</p><span class="fix">Split correctly in Power Query</span></div>
-      <div class="trap"><span class="n">3</span><h4>Blanks that are not zero</h4><p>200 flight delays, 81 wait times and 25 baggage delays are empty.</p><span class="fix">Kept as "not recorded", left out of averages</span></div>
-      <div class="trap"><span class="n">4</span><h4>Misleading names and dates</h4><p>"DimAirport" is really a list of 200 gates. Baggage dates match their flight's date only 1 time in 1,000.</p><span class="fix">Gate → Terminal → Airport model; baggage dated through its flight</span></div>
-    </div>
   </div>
 </section>
 
@@ -260,7 +233,7 @@ body.all .step:first-child{border-top:0}
   .qs li{margin-bottom:6px}.qs b{color:var(--ink)}
   </style>
   <div class="txt">
-    <div class="kick">Stop 5 · How I attacked it</div>
+    <div class="kick">Stop 4 · How I attacked it</div>
     <h2>Turn "retail is falling" into maths, then test each piece</h2>
     <p class="lead">Retail sales = passengers × share who bought × average basket.</p>
     <ol class="qs">
@@ -305,7 +278,7 @@ body.all .step:first-child{border-top:0}
   @media(max-width:560px){.split{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:7em minmax(0,1fr) 3.4em}}
   </style>
   <div class="txt">
-    <div class="kick">Stop 6 · Finding 1 · Flights</div>
+    <div class="kick">Stop 5 · Finding 1 · Flights</div>
     <h2>On time 79% for two years, and night departures are the weak spot</h2>
     <p class="lead">A flight counts as <b>on time</b> if it leaves within 15 minutes of schedule, the industry standard.</p>
     <p>Punctuality is flat: <b>78.8% in 2023, 78.5% in 2024</b>, below the 82% I assumed as a target (the brief gives none; 82% sits between a top-ranked hub like Istanbul at 80.7% and the best large airport at 87%).</p>
@@ -325,7 +298,7 @@ body.all .step:first-child{border-top:0}
 <!-- 7 PASSENGERS -->
 <section class="step" data-t="Passengers" id="s7">
   <div class="txt">
-    <div class="kick">Stop 7 · Finding 2 · Passengers</div>
+    <div class="kick">Stop 6 · Finding 2 · Passengers</div>
     <h2>Traffic grew 10%, and one in five passengers sits on 30-minute-plus wait days</h2>
     <p class="lead">Passengers rose from <b class="num">195,247</b> to <b class="num">215,274</b>: <b class="good">+10.3%</b>.</p>
     <p>The average wait is about <b>16 minutes</b>, but averages hide the pain. <b>22.2% of passengers</b> are on gate-days that average 30 minutes or more.</p>
@@ -358,7 +331,7 @@ body.all .step:first-child{border-top:0}
   .clab{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;text-align:center;font-size:12px;color:var(--soft);margin-top:4px}
   </style>
   <div class="txt">
-    <div class="kick">Stop 8 · Finding 3 · Retail</div>
+    <div class="kick">Stop 7 · Finding 3 · Retail</div>
     <h2>More people, fewer purchases</h2>
     <p class="lead">Passengers rose 10.3%, but the number of purchases <b class="bad">fell 2.6%</b> (31,336 → 30,523). So sales grew only 4.3% and <b>revenue per passenger fell 5.5%</b> (7.88 → 7.45).</p>
     <p>People who do buy now spend <b>7% more</b> per purchase. What fell is the <b>share of passengers who buy anything</b>: 16.05% → 14.18%, with a low of 12.5% in 2024 Q2.</p>
@@ -377,7 +350,7 @@ body.all .step:first-child{border-top:0}
 <!-- 9 BAGGAGE -->
 <section class="step" data-t="Baggage" id="s9">
   <div class="txt">
-    <div class="kick">Stop 9 · Finding 4 · Ground services</div>
+    <div class="kick">Stop 8 · Finding 4 · Ground services</div>
     <h2>Baggage is a separate problem, and DXB is the outlier</h2>
     <p class="lead"><b>14.6%</b> of baggage operations are more than 15 minutes late. At <b class="bad">DXB it's 20.3%</b>, twice Singapore's 9.8%.</p>
     <p>Late bags have almost no link to late flights (correlation 0.04). So baggage is a <b>passenger-experience fix for arriving passengers</b>, not a punctuality fix.</p>
@@ -406,7 +379,7 @@ body.all .step:first-child{border-top:0}
   @media(max-width:640px){.chain{grid-template-columns:minmax(0,1fr)}.chain::before,.tok{display:none}}
   </style>
   <div class="txt">
-    <div class="kick">Stop 10 · Putting it together</div>
+    <div class="kick">Stop 9 · Putting it together</div>
     <h2>Traffic is up, time is lost, purchases are down</h2>
     <p class="lead">Each file told one part. Together: queues and stuck punctuality eat passengers' free time, fewer of them buy, and each passenger is worth less.</p>
     <p>The airport's flows connect: the passenger file gives the growth and the queues, the flights file the stuck punctuality, the retail file the falling purchases. Baggage runs in parallel as its own issue.</p>
@@ -441,7 +414,7 @@ body.all .step:first-child{border-top:0}
   .verdict{display:inline-block;background:var(--sign);color:var(--signInk);font:700 clamp(28px,3.6vw,40px) "Barlow Condensed","Arial Narrow",Arial,sans-serif;padding:6px 14px;border-radius:8px;margin-bottom:12px}
   </style>
   <div class="txt">
-    <div class="kick">Stop 11 · The recommendation</div>
+    <div class="kick">Stop 10 · The recommendation</div>
     <div class="verdict">Efficiency first</div>
     <h2>Give passengers their time back, then turn that time into sales</h2>
     <p class="lead">Efficiency is cheap, measurable and the most likely way to win buyers back. Retail comes right after, aimed at the time we free up.</p>
@@ -488,7 +461,7 @@ body.all .step:first-child{border-top:0}
   @media(max-width:700px){.wf{grid-template-columns:minmax(0,1fr)}}
   </style>
   <div class="txt">
-    <div class="kick">Stop 12 · Sizing the decision · try it</div>
+    <div class="kick">Stop 11 · Sizing the decision · try it</div>
     <h2>Two points of buyers are worth more than 10% more traffic</h2>
     <p class="lead">This is the dashboard's What-If tab, rebuilt here so you can play with it. Move the sliders or tap a scenario.</p>
     <p>On the 2024 base: <b>+10% traffic adds about 160K</b> in sales. But if the share who buy slips by one point at the same time, it adds <b>only about 36K</b>. Winning back <b>two points</b> of buyers, with no extra traffic, adds <b>about 226K</b>.</p>
@@ -527,7 +500,7 @@ body.all .step:first-child{border-top:0}
   .tech{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
   </style>
   <div class="txt">
-    <div class="kick">Stop 13 · What I built</div>
+    <div class="kick">Stop 12 · What I built</div>
     <h2>An 8-tab Power BI report that reads like the board's problem</h2>
     <p class="lead">First the rules, then the headline, then each complaint in the order the brief gives them, then the bottlenecks, then a page to size the decision, and the raw flights as proof.</p>
     <p>Under the hood: a <b>snowflake model</b> (Gate → Terminal → Airport) with a flight–gate <b>bridge table</b>, <b>41 DAX measures</b>, a rolling 30-day trend, airline ranking with <b>RANKX</b>, four <b>What-If</b> sliders, a <b>bullet chart</b>, <b>drill-through</b> to flight detail, <b>row-level security</b> by department (6 roles) and a colour-blind-safe palette with alt text on every visual.</p>
@@ -556,7 +529,7 @@ body.all .step:first-child{border-top:0}
   @media(max-width:560px){.fa{grid-template-columns:minmax(0,1fr)}}
   </style>
   <div class="txt">
-    <div class="kick">Stop 14 · Facts vs readings</div>
+    <div class="kick">Stop 13 · Facts vs readings</div>
     <h2>The numbers are facts. The readings are tested, not assumed.</h2>
     <p class="lead">I separate the two out loud: "the data shows X" (a fact, re-checked 30 out of 30) and "I read it as Y, and the pilot tests it" (open to discussion).</p>
     <p>This is a case sample: about 2.7 flights a day across five big hubs, no currency, no actual times, no gate capacity, and staff not linked to anything. The direction of the story is solid. The exact sizes would need real data.</p>
@@ -592,7 +565,7 @@ body.all .step:first-child{border-top:0}
   @media(max-width:560px){.pass{grid-template-columns:minmax(0,1fr)}.pass::after{display:none}.stub{width:auto;flex-direction:row;align-items:center}.stub svg{width:140px}}
   </style>
   <div class="txt">
-    <div class="kick">Stop 15 · The summary</div>
+    <div class="kick">Stop 14 · The summary</div>
     <h2>The airport is busier but earning less per passenger. Fix the time first.</h2>
     <p class="lead">Queues and delays eat passengers' free time, so fewer of them buy. Give that time back, test that buyers return, then turn the time into sales.</p>
     <p><b>Delivered:</b> the 8-tab Power BI report (AirportOperations_Final.pbix) and a 12-slide board deck with the recommendation, the evidence and the 90-day plan.</p>
@@ -658,7 +631,7 @@ const files=[
  ['fact','FactBaggageOps','1,000 rows','One row = one baggage operation','14.6% are more than 15 minutes late, DXB worst at 20.3%. Almost unrelated to flight delay, so it’s a separate ground-handling problem.'],
  ['fact','FactPassengerFlow','1,500 rows','One row = one gate on one day','Passengers +10.3%. 22.2% of them sit on gate-days averaging 30+ minutes. Busy gates don’t wait longer, so queues come from how terminals are run.'],
  ['fact','FactRetailSales','1,200 rows','One row = retail at one gate area on one day','Sales +4.3% while passengers +10.3%. Purchases fell 2.6%. Basket up 7%, but the share who bought fell from 16.05% to 14.18%.']];
-const fc=f=>`<button class="file ${f[0]}" data-i="${files.indexOf(f)}"><small>${f[0]==='dim'?'Dimension':'Fact'}</small><b>${f[1]}</b><span>${f[2]}</span></button>`;
+const fc=f=>`<button class="file ${f[0]}" data-i="${files.indexOf(f)}"><small>${f[0]==='dim'?'Dimension':'Fact'}</small><b>${f[1].replace(/^(Fact|Dim)/,'$1<wbr>').replace(/(Passenger|Retail|Baggage)/,'$1<wbr>')}</b><span>${f[2]}</span></button>`;
 $('#dims').innerHTML=files.filter(f=>f[0]==='dim').map(fc).join('');
 $('#facts').innerHTML=files.filter(f=>f[0]==='fact').map(fc).join('');
 let fileI=0;
@@ -704,7 +677,7 @@ $('#b24').addEventListener('click',()=>{bk='y24';$('#b24').classList.add('on');$
 $('#bAll').addEventListener('click',()=>{bk='all';$('#bAll').classList.add('on');$('#b24').classList.remove('on');calc();userPause()});
 calc();
 let demoT=null;
-function demo(){clearInterval(demoT);let k=1;const run=()=>{if(!playing||cur!==12)return;const p=presets[k%presets.length];$('#g').value=p[1];$('#c').value=p[2];calc();k++};demoT=setInterval(run,4200);setTimeout(run,1500)}
+function demo(){clearInterval(demoT);let k=1;const run=()=>{if(!playing||cur!==11)return;const p=presets[k%presets.length];$('#g').value=p[1];$('#c').value=p[2];calc();k++};demoT=setInterval(run,4200);setTimeout(run,1500)}
 
 /* dashboard tabs */
 const tabs=[['Definitions','The rulebook: 19 rows defining on-time, blanks, revenue per passenger, the assumed 82% target and the sample-size caveat.'],['1 · Executive Overview','Six headline cards, the rolling 30-day on-time line against 82%, and revenue per passenger by quarter.'],['2 · Flight Operations','On-time by terminal and time of day, delay status, and the airline ranking built with RANKX.'],['3 · Passenger Flow','Monthly passengers vs wait, long waits by terminal, and a gate scatter showing busy gates don\'t wait longer.'],['4 · Retail','Revenue per passenger split into share who bought × average basket, by quarter and by terminal.'],['5 · Ground & Gates','Late baggage by airport with drill-down to gates, the gate bullet chart, and the labelled turnaround proxy.'],['6 · What-If','Four sliders: passenger growth, conversion change, assumed gate capacity and the on-time threshold.'],['Flight Detail','Drill-through page: right-click an airline or gate anywhere to see its individual flights.']];
@@ -723,14 +696,14 @@ const route=$('#route');
 route.innerHTML=steps.map((s,i)=>`<button class="stop" data-i="${i}"><i>${i}</i>${s.dataset.t}<b><em></em></b></button>`).join('');
 const stops=[...route.children];
 let cur=0,playing=true,t0=0,dur=0,elapsed=0,raf=0,cycleT=null;
-const extra={3:16000,12:14000,13:18000};
+const extra={3:18000,11:14000,12:18000};
 function durOf(i){const w=steps[i].querySelector('.txt').innerText.split(/\s+/).length;return Math.min(Math.max(w/3.2*1000+6000,13000),42000)+(extra[i]||0)}
 function setStatus(){$('#status').textContent=document.body.classList.contains('all')?'Reading all stops':playing?`Stop ${cur} of ${steps.length-1} · playing`:`Stop ${cur} of ${steps.length-1} · paused`;$('#play').innerHTML=playing?'❚❚ Pause':'▶ Play';$('#play').setAttribute('aria-label',playing?'Pause tour':'Play tour')}
 function cycles(i){
   clearInterval(cycleT);clearInterval(demoT);
   if(i===3){cycleT=setInterval(()=>{if(playing)showFile((fileI+1)%files.length)},Math.max(dur/9,2500));showFile(0)}
-  if(i===13){cycleT=setInterval(()=>{if(playing)showTab((tabI+1)%tabs.length)},Math.max(dur/9,3500));showTab(0)}
-  if(i===12)demo();
+  if(i===12){cycleT=setInterval(()=>{if(playing)showTab((tabI+1)%tabs.length)},Math.max(dur/9,3500));showTab(0)}
+  if(i===11)demo();
 }
 function go(i,keep){
   cur=(i+steps.length)%steps.length;
